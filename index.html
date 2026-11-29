@@ -2475,13 +2475,14 @@ function vdBind(){
 }
 
 /* ---------- 2.82.171: 3D (fal.ai) ---------- */
-const TD={ok:false,models:[],jobs:[],bal:null,sel:'pro',prompt:'',img:null,q:null,busy:false,t:null,cat:[],grp:0,rig:false,mv:[],cm:[''],sec:5,pay:''};
+const TD={ok:false,models:[],jobs:[],bal:null,sel:'pro',prompt:'',img:null,q:null,busy:false,t:null,cat:[],grp:0,rig:false,mv:[],cm:[''],sec:5,pay:'',from:null};
 async function tdLoad(){try{const d=await api('/v1/ai/3d');TD.ok=!!d.available;TD.models=d.models||[];TD.jobs=d.jobs||[];TD.bal=d.balance_usd;TD.cat=d.moves||[];TD.pay=d.pay_with||'';}catch(e){TD.ok=false;}}
 function tdM(){return TD.models[0]||null;}
 const TD_VIEW='https://api.oddsengine.live/v1/studio/view?u=';
 function tdMvName(id){for(const g of TD.cat)for(const m of g.moves)if(m.id===id)return m.name;return 'Move #'+id;}
 function tdCm(){return TD.cm.map(x=>x.trim()).filter(x=>x.length>=3);}
-function tdEst(){const m=tdM();if(!m)return null;const onlyMove=!TD.prompt.trim()&&!TD.img&&tdCm().length;const parts=[];
+function tdEst(){const m=tdM();if(!m)return null;if(TD.from){const parts=[];if(TD.mv.length||tdCm().length)parts.push(['Rig (your model)',m.rig_usd]);if(TD.mv.length)parts.push([TD.mv.length+' move'+(TD.mv.length>1?'s':''),m.move_usd*TD.mv.length]);if(tdCm().length)parts.push([tdCm().length+' custom move'+(tdCm().length>1?'s':''),m.custom_move_usd*tdCm().length]);return {parts,total:parts.reduce((a,x)=>a+x[1],0)};}
+  const onlyMove=!TD.prompt.trim()&&!TD.img&&tdCm().length;const parts=[];
   if(!onlyMove)parts.push(['3D model, Meshy 7.1',TD.img?m.price_photo_usd:m.price_text_usd]);
   if(!onlyMove&&(TD.rig||TD.mv.length))parts.push(['Rig',m.rig_usd]);
   if(!onlyMove&&TD.mv.length)parts.push([TD.mv.length+' move'+(TD.mv.length>1?'s':''),m.move_usd*TD.mv.length]);
@@ -2495,7 +2496,7 @@ function tdJob(j){const st=j.status;const head=`<div class="h"><b>${E(j.model||'
     const fl=Object.entries(j.files||{}).filter(([k])=>k!=='glb').map(([k,v])=>`<a class="btn btn-sm" href="${E(v)}" target="_blank" rel="noopener">${E(k.toUpperCase())}</a>`).join('');
     const rg=j.rigged&&j.rigged.fbx?`<a class="btn btn-sm" href="${E(j.rigged.fbx)}" target="_blank" rel="noopener">Rigged FBX</a>`:'';
     return `<div class="vd-j">${head}${j.thumb?`<img src="${E(j.thumb)}" alt="" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#fff">`:''}
-      ${j.url?`<div class="vd-row">${`<a class="btn btn-sm btn-g" href="${E(TD_VIEW+encodeURIComponent(j.url))}" target="_blank" rel="noopener">Spin it in 3D</a>`}<a class="btn btn-sm" href="${E(j.url)}" target="_blank" rel="noopener" download>GLB</a>${fl}${rg}</div>`:''}
+      ${j.url?`<div class="vd-row">${`<a class="btn btn-sm btn-g" href="${E(TD_VIEW+encodeURIComponent(j.url))}" target="_blank" rel="noopener">Spin it in 3D</a>`}<a class="btn btn-sm" href="${E(j.url)}" target="_blank" rel="noopener" download>GLB</a>${fl}${rg}${j.id?`<button class="btn btn-sm" data-tdfrom="${E(j.id)}">Teach it new moves</button>`:''}</div>`:''}
       ${an?`<div class="vd-row">${an}</div>`:''}${mo?`<div class="td-mos">${mo}<p class="note">Put the motion files on your character in Blender, Unity or Unreal.</p></div>`:''}
       ${(j.notes||[]).map(n=>`<p class="note">${E(n)}</p>`).join('')}${j.refunded_usd?`<p class="note">${usd(j.refunded_usd)} went back to your balance.</p>`:''}${pr}</div>`;}
   if(st==='working')return `<div class="vd-j">${head}<div class="vd-wait"><i class="vd-spin"></i>Building, usually ${(j.moves||[]).length?'3 to 8':'2 to 5'} minutes</div>${pr}</div>`;
@@ -2521,9 +2522,10 @@ function tdView(){const foto=!!TD.img;const m=tdM();
     <div class="payline rv d2"><span><i>✓</i>Price first</span><span><i>✓</i>Pay with $ODDS, ETH, USDC, USDG or $TORCH</span><span><i>✓</i>What fails is refunded</span></div>
   </section>
   <section class="rv"><div class="card">
-    <span class="eyebrow">1 · Your model${m?` · ${E(m.name)} · ${usd(m.price_photo_usd)}`:''}</span>
+    ${TD.from?`<span class="eyebrow">1 · Your model · new moves only</span>
+    <div class="vd-photo" style="margin-top:10px">${TD.from.thumb?`<img src="${E(TD.from.thumb)}" alt="Your model" style="background:#fff">`:''}<button class="btn btn-sm" data-tact="nofrom">Make a new model instead</button><span class="note">Your model stays as it is. You only pay the rig and the moves.</span></div>`:`<span class="eyebrow">1 · Your model${m?` · ${E(m.name)} · ${usd(m.price_photo_usd)}`:''}</span>
     <textarea class="vd-ta" id="tdP" style="margin-top:10px" maxlength="600" placeholder="${foto?'Optional: what is it? e.g. the robot':'Describe one object or character, e.g. a frog knight in gold armor'}">${E(TD.prompt)}</textarea>
-    <div class="vd-photo">${foto?`<img src="${TD.img}" alt="Photo"><button class="btn btn-sm" data-tact="nophoto">Remove photo</button><span class="note">The 3D model is built from this photo.</span>`:`<span class="btn btn-sm vd-up">Start from a photo<input type="file" id="tdF" accept="image/*"></span><span class="note">Best with one object on a calm background. For moves: the whole character, arms away from the body.</span>`}</div>
+    <div class="vd-photo">${foto?`<img src="${TD.img}" alt="Photo"><button class="btn btn-sm" data-tact="nophoto">Remove photo</button><span class="note">The 3D model is built from this photo.</span>`:`<span class="btn btn-sm vd-up">Start from a photo<input type="file" id="tdF" accept="image/*"></span><span class="note">Best with one object on a calm background. For moves: the whole character, arms away from the body.</span>`}</div>`}
     <span class="eyebrow" style="display:block;margin-top:22px">2 · Moves from the library <em class="note">optional</em></span>
     ${TD.cat.length?tdMoves():''}
     <span class="eyebrow" style="display:block;margin-top:22px">3 · Your own move <em class="note">optional</em></span>
@@ -2553,11 +2555,18 @@ function tdBind(){
   document.querySelectorAll('[data-tdcm]').forEach(x=>x.oninput=()=>{TD.cm[+x.dataset.tdcm]=x.value;tdRe();});
   const sc=document.querySelector('[data-tdsec]');if(sc)sc.oninput=()=>{TD.sec=+sc.value;const v=$('#tdSecV');if(v)v.textContent=TD.sec+'s';tdRe();};
   const f=$('#tdF');if(f)f.onchange=()=>tdFoto(f.files&&f.files[0]);
+  document.querySelectorAll('[data-tdfrom]').forEach(b=>b.onclick=()=>{const j=TD.jobs.find(x=>x.id===b.dataset.tdfrom);if(!j)return;TD.from={id:j.id,thumb:j.thumb||null};TD.img=null;TD.prompt='';TD.rig=true;TD.q=null;tdDraw();const v=$('#view');if(v)scrollTo({top:v.offsetTop,behavior:'smooth'});});
   document.querySelectorAll('[data-tact]').forEach(b=>b.onclick=async()=>{const a=b.dataset.tact;
     if(a==='connect'){connect();return;}
     if(a==='nophoto'){TD.img=null;TD.q=null;tdDraw();return;}
     if(a==='addcm'){TD.cm.push('');tdDraw();return;}
     if(a==='change'){TD.q=null;$('#tdQ').innerHTML='';const t=$('#tdP');if(t)t.focus();return;}
+    if(a==='nofrom'){TD.from=null;TD.q=null;tdDraw();return;}
+    if(a==='quote'&&TD.from){if(!TD.mv.length&&!tdCm().length){toast('Pick at least one move');return;}
+      TD.busy=true;TD.q=null;tdDraw();
+      try{TD.q=await api('/v1/ai/3d/quote',{method:'POST',body:JSON.stringify({model_url:TD.from.id,rig:true,moves:TD.mv.map(String),custom_moves:tdCm(),seconds:TD.sec})});}
+      catch(e){TD.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
+      TD.busy=false;tdDraw();return;}
     if(a==='quote'){const t=$('#tdP');if(t)TD.prompt=t.value;if(!TD.prompt.trim()&&!TD.img&&!tdCm().length){toast('Describe it, add a photo or write a move first');return;}
       TD.busy=true;TD.q=null;tdDraw();
       try{TD.q=await api('/v1/ai/3d/quote',{method:'POST',body:JSON.stringify({prompt:TD.prompt,image:TD.img||undefined,rig:TD.rig,moves:TD.mv.map(String),custom_moves:tdCm(),seconds:TD.sec})});}
