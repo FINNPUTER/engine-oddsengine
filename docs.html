@@ -277,6 +277,9 @@ POST /v1/agents/key
 <tr><td style="white-space:nowrap"><code style="word-break:normal">money_out</code></td><td><code>address</code>, <code>chain</code></td><td>Where the funds of a wallet went.</td></tr>
 <tr><td style="white-space:nowrap"><code style="word-break:normal">drain_report</code></td><td><code>hash</code>, <code>wallet</code>, <code>chain</code></td><td>Who took the funds after a drain and where they went.</td></tr>
 </table></div>
+<h3>Clips, images, voice, 3D and video for your own users</h3>
+<p>Your agent can offer clipping to its own users with <code>make_clips</code> and <code>clips_jobs</code>. Without <code>confirm</code> you get the exact price for that video, so you can show it to your user first. Pass <code>end_user</code> with your own id for that person: every job is tagged with it, and <code>clips_jobs</code> with the same <code>end_user</code> returns only their clips. The clips are paid from the balance of your agent key, so you decide what your users pay you. Ask your user to confirm they own the video or have the rights before you send <code>rights=true</code>. Partners who run many videos at once can ask us for a higher limit.</p>
+<p><code>end_user</code> works the same way on <code>make_image</code>, <code>make_voice</code>, <code>make_3d</code> and <code>make_video</code>: the answer lists the new <code>ids</code>, and <code>media_jobs</code> with that <code>end_user</code> returns only that person's results.</p>
 <h3>Check a payment before your agent sends it</h3>
 <p>Pass the recipient as <code>to</code>. Optional: <code>allow</code> (your approved payees, comma separated), <code>cap_usd</code> (your limit per payment), <code>amount</code> and <code>memo</code>.</p>
 <pre><code>{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_before_sign","arguments":{

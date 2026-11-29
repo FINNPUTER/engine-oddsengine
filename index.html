@@ -1146,6 +1146,17 @@ html.pwa footer.wrap{display:none}
 .vd-ta:focus{outline:none;border-color:var(--g)}
 .vd-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .vd-row label.k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);min-width:84px}
+.mo-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.mo-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line2);border-radius:16px;min-height:96px;transition:border-color .2s,background .2s}
+.mo-c b{font-size:15px}.mo-c span{font-size:13px;color:var(--dim);line-height:1.4}.mo-c em{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--g);margin-top:auto}
+.mo-c:hover{border-color:rgba(34,240,138,.5)}.mo-c.on{border-color:var(--g);background:rgba(34,240,138,.07)}
+@media (max-width:640px){.mo-k{grid-template-columns:1fr 1fr}.mo-c{min-height:0}}
+.lk-f{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0 10px}.lk-f .inp,#lkS{width:100%}#lkS{margin-top:10px}
+.lk-h{display:block;margin:16px 0 8px}.lk-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lk-i{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#0b0f0d}.lk-i img{display:block;width:100%;height:auto}
+.lk-pb{display:grid;grid-template-columns:1fr 3fr;gap:8px;align-items:start}.lk-i.pfp{border-radius:50%;aspect-ratio:1}.lk-i.pfp img{height:100%;object-fit:cover}
+.lk-posts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lk-p{display:flex;flex-direction:column;gap:8px}.lk-p p{font-size:13.5px;color:var(--dim);line-height:1.45;margin:0;overflow-wrap:anywhere}
+@media (max-width:640px){.lk-f{grid-template-columns:1fr}.lk-g4{grid-template-columns:repeat(2,1fr)}.lk-posts{grid-template-columns:1fr}.lk-pb{grid-template-columns:1fr}.lk-i.pfp{width:120px}}
 .td-mv{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.td-mv .vd-chip[disabled]{opacity:.35;cursor:not-allowed}
 .td-est{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding:14px 16px;border:1px solid var(--line2);border-radius:16px;font-size:14px;color:var(--dim)}
 .td-est span{display:flex;justify-content:space-between;gap:12px}.td-est b{font-family:var(--mono);color:var(--tx);font-weight:600}
@@ -1238,6 +1249,7 @@ html.pwa footer.wrap{display:none}
 .cl-n{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.02)}
 .cl-n span{font-size:14px;color:var(--mut,#c9d8cf)}.cl-n span b{color:#ecf5ef;font-size:17px}
 .cl-st{display:flex;align-items:center;gap:10px}.cl-st b{min-width:18px;text-align:center;font-size:18px}
+.cl-sc{font-style:normal;font:600 12px var(--mono);align-self:flex-start;padding:4px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--dim)}.cl-sc.mid{color:#ffd166;border-color:rgba(255,209,102,.4)}.cl-sc.hi{color:#04110d;background:var(--g);border-color:var(--g)}
 .cl-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .cl-tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut,#c9d8cf)}.cl-tog input{accent-color:#22f08a;width:17px;height:17px}
 .cl-r{margin-top:14px}
@@ -2242,9 +2254,11 @@ if(location.hash==='#image')TAB='image';
 if(location.hash==='#voice')TAB='voice';
 if(location.hash==='#gallery')TAB='gallery';
 if(location.hash==='#codes')TAB='codes';
+if(location.hash==='#kit'||location.hash==='#launchkit')TAB='kit';
+if(location.hash==='#motion')TAB='motion';
 if(location.hash==='#clips'||location.hash==='#clipping')TAB='clips';
 const STUDIO=['image','video','voice','3d','gallery'];
-const AI_TABS=['chat','models','video','3d','gpu','image','voice','gallery','ai'];
+const AI_TABS=['chat','models','video','3d','gpu','image','voice','gallery','ai','kit','motion'];
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SMALL=()=>innerWidth<760;
 let QUOTE=null, QT_TIMER=null;
@@ -2303,7 +2317,7 @@ function introMaybe(){
 }
 
 /* ---------- tabs that exist for the public ---------- */
-function tabOpen(t){if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
+function tabOpen(t){if(t==='motion')return !!(MOT.ok||DEMO||PREVIEW);if(t==='kit')return !!(LK.ok||DEMO||PREVIEW);if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
 function soon(){
   return `<section class="soon">${face('idle')}
   <span class="eyebrow rv d1"><b>●</b> OddsEngine AI</span>
@@ -2326,7 +2340,7 @@ function render(){
   document.body.classList.toggle('aimode',open&&AI_TABS.includes(TAB));
   if(!chat){CH.drawer=false;document.body.classList.remove('cdr');}
   const keep=chat&&$('#cIn')?$('#cIn').value:null;
-  $('#view').innerHTML=open?(TAB==='ai'?accountView():TAB==='models'?modelsView():TAB==='video'?videoView():TAB==='3d'?tdView():TAB==='gpu'?gpView():TAB==='image'?imgView():TAB==='voice'?vcView():TAB==='gallery'?galView():TAB==='analytics'?anView():TAB==='codes'?ckView():TAB==='clips'?clView():TAB==='chat'?chatView():engineView()):soon();
+  $('#view').innerHTML=open?(TAB==='ai'?accountView():TAB==='models'?modelsView():TAB==='video'?videoView():TAB==='3d'?tdView():TAB==='gpu'?gpView():TAB==='image'?imgView():TAB==='voice'?vcView():TAB==='gallery'?galView():TAB==='analytics'?anView():TAB==='codes'?ckView():TAB==='clips'?clView():TAB==='kit'?lkView():TAB==='motion'?mtView():TAB==='chat'?chatView():engineView()):soon();
   if(open&&AI_TABS.includes(TAB)){bgInit();bgShow(true);introMaybe();}else bgShow(false);
   if(open&&TAB==='models'){renderModels();cmpBar();countUp();}
   if(open&&TAB==='ai'&&QUOTE)quoteTick();
@@ -2337,6 +2351,8 @@ function render(){
   if(open&&TAB==='analytics')anBind();
   if(open&&TAB==='codes')ckBind();
   if(open&&TAB==='clips')clBind();
+  if(open&&TAB==='kit')lkBind();
+  if(open&&TAB==='motion')mtBind();
   if(open)setTimeout(engCount,250);
   if(chat){const ta=$('#cIn');if(ta&&keep){ta.value=keep;}chatBind();fitChat();}
   bind(); reveal(); spot();
@@ -2395,7 +2411,7 @@ function vdJob(j){const st=j.status;const head=`<div class="h"><b>${E(j.model||'
   if(st==='rendering')return `<div class="vd-j">${head}<div class="vd-wait"><i class="vd-spin"></i>Rendering, usually 1 to 5 minutes</div>${pr}</div>`;
   return `<div class="vd-j">${head}<p class="note">That one did not work${j.reason?': '+E(j.reason):''}. Nothing was charged.</p>${pr}</div>`;}
 function vdJobsHtml(){return VID.jobs.length?VID.jobs.map(vdJob).join(''):'<p class="note">Your videos show up here. They also arrive in Telegram when you ask Your Engine in the chat.</p>';}
-function hubSeg(){const t=[['models','Models'],['chat','Chat'],['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gpu','GPU'],['clips','Clipping'],['gallery','Gallery'],['codes','Codes']].filter(([k])=>tabOpen(k));if(t.length<2)return stSeg();
+function hubSeg(){const t=[['models','Models'],['chat','Chat'],['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gpu','GPU'],['clips','Clipping'],['kit','Launch Kit'],['motion','Motion'],['gallery','Gallery'],['codes','Codes']].filter(([k])=>tabOpen(k));if(t.length<2)return stSeg();
   return `<nav class="hubseg" aria-label="AI">${t.map(([k,l])=>`<button data-go="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</nav>${stSeg()}`;}
 function stSeg(){if(!STUDIO.includes(TAB))return '';const t=[['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gallery','Gallery']].filter(([k])=>tabOpen(k));if(t.length<2)return '';
   return `<nav class="stseg" aria-label="Studio">${t.map(([k,l])=>`<button data-go="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</nav>`;}
@@ -2557,9 +2573,145 @@ function tdBind(){
 }
 
 
+/* ---------- 2.82.196: Motion ---------- */
+const MOT={ok:false,kinds:[],jobs:[],bal:null,kind:'hero',prompt:'',img:null,q:null,busy:false,t:null};
+async function mtLoad(){try{const d=await api('/v1/motion');MOT.ok=!!d.available;MOT.kinds=d.kinds||[];MOT.jobs=d.jobs||[];MOT.bal=d.balance_usd;}catch(e){MOT.ok=false;}}
+const MT_HINT={hero:'e.g. warm morning light in a hair salon, scissors moving in slow motion',scroll:'e.g. camera flies from the street through the shop door to the counter',logo:'Upload your logo, or describe it',product:'Upload your product photo, or describe the product',ambient:'e.g. soft green light waves moving slowly in the dark'};
+function mtJob(j){const head=`<div class="h"><b>${E(j.name||'Animation')}</b><span>${j.price_usd!=null?usd(j.price_usd):''}</span></div>`;const pr=j.prompt?`<p class="pr">${E(j.prompt)}</p>`:'';
+  if(j.status==='working')return `<div class="vd-j">${head}${j.start_image?`<img src="${E(j.start_image)}" alt="" style="width:100%;border-radius:12px">`:''}<div class="vd-wait"><i class="vd-spin"></i>${E(j.step||'Working')}</div>${pr}</div>`;
+  if(j.status!=='completed')return `<div class="vd-j">${head}<p class="note">That one did not work. Nothing was charged.</p>${pr}</div>`;
+  return `<div class="vd-j">${head}${j.preview?`<video src="${E(j.preview)}" ${j.poster?`poster="${E(j.poster)}"`:''} autoplay muted loop playsinline controls style="width:100%;border-radius:12px;background:#000"></video>`:''}
+    <div class="vd-row">${j.zip?`<a class="btn btn-g btn-sm" href="${E(j.zip)}">Download ZIP</a>`:''}${j.code?`<button class="btn btn-sm" data-mocopy="${E(j.id)}">Copy the code</button>`:''}</div>
+    <p class="note">The ZIP has the videos (MP4 and WebM), the poster image, the code and a preview page. Put the files next to your page and paste the code.</p>${pr}</div>`;}
+function mtJobsHtml(){return MOT.jobs.length?MOT.jobs.map(mtJob).join(''):'<p class="note">Your animations show up here. They also arrive in Telegram when you ask Your Engine in the chat.</p>';}
+function mtView(){const k=MOT.kinds.find(x=>x.id===MOT.kind)||MOT.kinds[0]||{};const foto=!!MOT.img;
+  return `${hubSeg()}<section class="mhero">
+    <span class="eyebrow rv"><b>●</b> OddsEngine AI · Motion</span>
+    <h1 class="rv d1"><span class="shiny">Make your website move.</span></h1>
+    <p class="lead rv d2">Animated headers, scroll animations, logo intros and product spins. Made from one picture, ready to paste into your site.</p>
+    <div class="payline rv d2"><span><i>✓</i>Price first</span><span><i>✓</i>MP4, WebM, code and ZIP</span><span><i>✓</i>Only paid if it works</span></div>
+  </section>
+  <section class="rv"><div class="card">
+    <span class="eyebrow">1 · What you need</span>
+    <div class="mo-k">${MOT.kinds.map(x=>`<button class="mo-c ${x.id===MOT.kind?'on':''}" data-mok="${x.id}"><b>${E(x.name)}</b><span>${E(x.about)}</span>${x.price_usd!=null?`<em>${usd(x.price_usd)}</em>`:''}</button>`).join('')}</div>
+    <span class="eyebrow" style="display:block;margin-top:20px">2 · Describe it or add a picture</span>
+    <textarea class="vd-ta" id="moP" maxlength="600" style="margin-top:10px" placeholder="${E(MT_HINT[MOT.kind]||'')}">${E(MOT.prompt)}</textarea>
+    <div class="vd-photo">${foto?`<img src="${MOT.img}" alt="Picture"><button class="btn btn-sm" data-moact="nophoto">Remove</button><span class="note">We start from this picture.</span>`:`<span class="btn btn-sm vd-up">Add a picture<input type="file" id="moF" accept="image/*"></span><span class="note">${MOT.kind==='logo'?'Your logo, best on a plain background.':MOT.kind==='product'?'One product, well lit.':'Optional. Otherwise we make the start image for you.'}</span>`}</div>
+    <div class="vd-row" style="margin-top:16px">${connected()?`<button class="btn btn-g" data-moact="quote" ${MOT.busy?'disabled':''}>${MOT.busy?'Getting the price…':'Get exact price'}</button>${MOT.bal!=null?`<span class="note">Balance ${usd(MOT.bal)}</span>`:''}`:`<button class="btn btn-g" data-moact="connect">Connect wallet</button><span class="note">Paid from your Your Engine balance.</span>`}</div>
+    <div id="moQ">${MOT.q?mtQuoteHtml():''}</div>
+  </div></section>
+  <section style="margin-top:16px"><div class="card"><span class="eyebrow">Your animations</span><div class="vd-jobs" id="moJ" style="margin-top:12px">${mtJobsHtml()}</div></div></section>`;}
+function mtQuoteHtml(){const q=MOT.q;if(q.error)return `<div class="vd-q" style="border-color:var(--amber)"><p class="s" style="margin:0;color:var(--tx)">${E(q.error)}</p></div>`;
+  const low=MOT.bal!=null&&MOT.bal<q.price_usd;
+  return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div><div class="s">${E(q.name)}: ${(q.parts||[]).map(x=>E(x.what)).join(' · ')}. Usually 3 to 8 minutes, only paid if it works.</div>
+    <div class="a">${low?`<button class="btn btn-g" data-go="ai">Top up first</button>`:`<button class="btn btn-g" data-moact="start">Start for ${usd(q.price_usd)}</button>`}<button class="btn" data-moact="change">Change</button></div></div>`;}
+function mtDraw(){if(TAB!=='motion')return;const p=$('#moP');if(p)MOT.prompt=p.value;const y=scrollY;$('#view').innerHTML=mtView();document.querySelectorAll('#view .rv').forEach(e=>{e.style.transition='none';e.classList.add('in');});mtBind();bind();scrollTo(0,y);}
+function mtPoll(){clearTimeout(MOT.t);if(TAB!=='motion'||!MOT.jobs.some(j=>j.status==='working'))return;
+  MOT.t=setTimeout(async()=>{try{const d=await api('/v1/motion');MOT.jobs=d.jobs||[];MOT.bal=d.balance_usd;const el=$('#moJ');if(el){el.innerHTML=mtJobsHtml();mtJobBind();}}catch(e){}mtPoll();},8000);}
+function mtFoto(f){if(!f||!/^image\//.test(f.type)){toast('Pick a picture');return;}const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);MOT.img=c.toDataURL('image/png');MOT.q=null;mtDraw();};im.onerror=()=>toast('Could not read that picture');im.src=rd.result;};rd.readAsDataURL(f);}
+function mtJobBind(){document.querySelectorAll('[data-mocopy]').forEach(b=>b.onclick=()=>{const j=MOT.jobs.find(x=>x.id===b.dataset.mocopy);try{navigator.clipboard.writeText((j&&j.code)||'');toast('Code copied');}catch(e){toast('Could not copy');}});}
+function mtBind(){
+  const p=$('#moP');if(p)p.oninput=()=>{MOT.prompt=p.value;if(MOT.q){MOT.q=null;const q=$('#moQ');if(q)q.innerHTML='';}};
+  document.querySelectorAll('[data-mok]').forEach(b=>b.onclick=()=>{MOT.kind=b.dataset.mok;MOT.q=null;mtDraw();});
+  const f=$('#moF');if(f)f.onchange=()=>mtFoto(f.files&&f.files[0]);
+  document.querySelectorAll('[data-moact]').forEach(b=>b.onclick=async()=>{const a=b.dataset.moact;
+    if(a==='connect'){connect();return;}
+    if(a==='nophoto'){MOT.img=null;MOT.q=null;mtDraw();return;}
+    if(a==='change'){MOT.q=null;$('#moQ').innerHTML='';const t=$('#moP');if(t)t.focus();return;}
+    if(a==='quote'){const t=$('#moP');if(t)MOT.prompt=t.value;if(!MOT.img&&MOT.prompt.trim().length<5){toast('Describe it or add a picture');return;}
+      MOT.busy=true;MOT.q=null;mtDraw();
+      try{MOT.q=await api('/v1/motion/quote',{method:'POST',body:JSON.stringify({kind:MOT.kind,prompt:MOT.prompt,image:MOT.img||undefined})});}
+      catch(e){MOT.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
+      MOT.busy=false;mtDraw();return;}
+    if(a==='start'){b.disabled=true;b.textContent='Starting…';
+      try{const r=await api('/v1/motion/start',{method:'POST',body:'{}'});if(r.error){toast(r.error);b.disabled=false;b.textContent='Start';return;}
+        MOT.q=null;toast('Making it. It shows up below.');const d=await api('/v1/motion');MOT.jobs=d.jobs||[];MOT.bal=d.balance_usd;mtDraw();mtPoll();
+        const el=$('#moJ');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+      catch(e){toast(e.message||'Could not start');b.disabled=false;b.textContent='Start';}}
+  });
+  mtJobBind();mtPoll();
+}
+
+/* ---------- 2.82.195: Launch Kit ---------- */
+const LK={ok:false,price:null,addon:0,jobs:[],bal:null,name:'',ticker:'',about:'',style:'',img:null,m3d:false,q:null,busy:false,t:null};
+async function lkLoad(){try{const d=await api('/v1/launchkit');LK.ok=!!d.available;LK.price=d.price;LK.addon=d.addon_3d_usd||0;LK.jobs=d.jobs||[];LK.bal=d.balance_usd;}catch(e){LK.ok=false;}}
+function lkEst(){if(!LK.price)return '';const parts=LK.price.parts.slice();let tot=LK.price.price_usd;if(LK.m3d){parts.push({what:'3D mascot that moves',usd:LK.addon});tot+=LK.addon;}
+  return `<div class="td-est">${parts.map(p=>`<span>${E(p.what)}<b>${usd(p.usd)}</b></span>`).join('')}<span class="t">Total<b>${usd(tot)}</b></span></div>`;}
+function lkCopy(t){try{navigator.clipboard.writeText(t);toast('Copied');}catch(e){toast('Could not copy');}}
+function lkJob(j){const head=`<div class="h"><b>${E(j.name||'Launch Kit')} <span class="note">$${E(j.ticker||'')}</span></b><span>${j.price_usd!=null?usd(j.price_usd):''}</span></div>`;
+  if(j.status==='working')return `<div class="vd-j">${head}<div class="vd-wait"><i class="vd-spin"></i>${E(j.step||'Working')}, usually 2 to 4 minutes</div></div>`;
+  if(j.status!=='completed')return `<div class="vd-j">${head}<p class="note">That one did not work. Nothing was charged.</p></div>`;
+  const img=(u,c)=>`<a href="${E(u)}" target="_blank" rel="noopener" class="lk-i ${c||''}"><img src="${E(u)}" alt="" loading="lazy"></a>`;
+  const t=j.texts||{};
+  return `<div class="vd-j">${head}
+    ${j.zip?`<div class="vd-row"><a class="btn btn-g btn-sm" href="${E(j.zip)}">Download everything (ZIP)</a></div>`:''}
+    ${(j.logo||[]).length?`<span class="eyebrow lk-h">Logo</span><div class="lk-g4">${j.logo.map(u=>img(u)).join('')}</div>`:''}
+    ${j.pfp||j.banner?`<span class="eyebrow lk-h">Profile picture and banner</span><div class="lk-pb">${j.pfp?img(j.pfp,'pfp'):''}${j.banner?img(j.banner,'ban'):''}</div>`:''}
+    ${(j.posts||[]).length?`<span class="eyebrow lk-h">Posts</span><div class="lk-posts">${j.posts.map((p,i)=>`<div class="lk-p">${img(p.url)}<p>${E(p.text||'')}</p>${p.text?`<button class="btn btn-sm" data-lkcopy="${i}" data-j="${E(j.id)}">Copy text</button>`:''}</div>`).join('')}</div>`:''}
+    ${t.tagline?`<p class="note" style="margin-top:12px">Tagline: <b>${E(t.tagline)}</b></p>`:''}
+    ${j.voice?`<span class="eyebrow lk-h">Voice intro</span><audio controls preload="none" src="${E(j.voice)}" style="width:100%"></audio>${j.voice_text?`<p class="note">${E(j.voice_text)}</p>`:''}`:''}
+    ${j.mascot3d?`<span class="eyebrow lk-h">3D mascot</span><div class="vd-row">${j.mascot3d.image?img(j.mascot3d.image,'pfp'):''}<button class="btn btn-sm" data-go="3d">See it in the 3D tab</button></div>`:''}
+    ${j.refunded_usd?`<p class="note">${usd(j.refunded_usd)} went back to your balance for parts that did not work.</p>`:''}</div>`;}
+function lkJobsHtml(){return LK.jobs.length?LK.jobs.map(lkJob).join(''):'<p class="note">Your Launch Kits show up here. They also arrive in Telegram when you ask Your Engine in the chat.</p>';}
+function lkView(){const foto=!!LK.img;
+  return `${hubSeg()}<section class="mhero">
+    <span class="eyebrow rv"><b>●</b> OddsEngine AI · Launch Kit</span>
+    <h1 class="rv d1"><span class="shiny">Everything for your launch.<br>One click.</span></h1>
+    <p class="lead rv d2">Logo, profile picture, X banner, post images, ready post texts and a voice intro, made with the top image model. Add a 3D mascot that moves if you like.</p>
+    <div class="payline rv d2"><span><i>✓</i>One price, shown first</span><span><i>✓</i>Pay with $ODDS, ETH, USDC, USDG or $TORCH</span><span><i>✓</i>What fails is refunded</span></div>
+  </section>
+  <section class="rv"><div class="card">
+    <span class="eyebrow">Your project</span>
+    <div class="lk-f">
+      <input class="inp" id="lkN" maxlength="40" placeholder="Name, e.g. Frog King" value="${E(LK.name)}">
+      <input class="inp" id="lkT" maxlength="12" placeholder="Ticker, e.g. FROG" value="${E(LK.ticker)}">
+    </div>
+    <textarea class="vd-ta" id="lkA" maxlength="300" placeholder="One sentence about it, e.g. A frog that rules the trenches on Robinhood Chain">${E(LK.about)}</textarea>
+    <input class="inp" id="lkS" maxlength="200" placeholder="Style and colors (optional), e.g. neon green cyberpunk, comic look" value="${E(LK.style)}">
+    <div class="vd-photo">${foto?`<img src="${LK.img}" alt="Reference"><button class="btn btn-sm" data-lkact="nophoto">Remove</button><span class="note">Your mascot or logo is used as the reference.</span>`:`<span class="btn btn-sm vd-up">Add your mascot or logo<input type="file" id="lkF" accept="image/*"></span><span class="note">Optional. Keeps your character the same across everything.</span>`}</div>
+    <div class="cl-row" style="margin-top:12px"><label class="cl-tog"><input type="checkbox" data-lk3d ${LK.m3d?'checked':''}> Add a 3D mascot that moves <em>+${usd(LK.addon||2.99)}</em></label></div>
+    <div id="lkE">${lkEst()}</div>
+    <div class="vd-row" style="margin-top:16px">${connected()?`<button class="btn btn-g" data-lkact="quote" ${LK.busy?'disabled':''}>${LK.busy?'Getting the price…':'Get exact price'}</button>${LK.bal!=null?`<span class="note">Balance ${usd(LK.bal)}</span>`:''}`:`<button class="btn btn-g" data-lkact="connect">Connect wallet</button><span class="note">Paid from your Your Engine balance.</span>`}</div>
+    <div id="lkQ">${LK.q?lkQuoteHtml():''}</div>
+  </div></section>
+  <section style="margin-top:16px"><div class="card"><span class="eyebrow">Your Launch Kits</span><div class="vd-jobs" id="lkJ" style="margin-top:12px">${lkJobsHtml()}</div></div></section>`;}
+function lkQuoteHtml(){const q=LK.q;if(q.error)return `<div class="vd-q" style="border-color:var(--amber)"><p class="s" style="margin:0;color:var(--tx)">${E(q.error)}</p></div>`;
+  const low=LK.bal!=null&&LK.bal<q.price_usd;
+  return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div>
+    <div class="td-est" style="margin:8px 0 0;border:0;padding:0">${(q.parts||[]).map(x=>`<span>${E(x.what)}<b>${usd(x.usd)}</b></span>`).join('')}</div>
+    <div class="s">For ${E(q.kit_for||'')}. Paid from your balance, parts that fail are refunded.</div>
+    <div class="a">${low?`<button class="btn btn-g" data-go="ai">Top up first</button>`:`<button class="btn btn-g" data-lkact="start">Start for ${usd(q.price_usd)}</button>`}<button class="btn" data-lkact="change">Change</button></div></div>`;}
+function lkGrab(){const g=i=>{const x=$(i);return x?x.value:'';};LK.name=g('#lkN');LK.ticker=g('#lkT');LK.about=g('#lkA');LK.style=g('#lkS');}
+function lkDraw(){if(TAB!=='kit')return;lkGrab();const y=scrollY;$('#view').innerHTML=lkView();document.querySelectorAll('#view .rv').forEach(e=>{e.style.transition='none';e.classList.add('in');});lkBind();bind();scrollTo(0,y);}
+function lkPoll(){clearTimeout(LK.t);if(TAB!=='kit'||!LK.jobs.some(j=>j.status==='working'))return;
+  LK.t=setTimeout(async()=>{try{const d=await api('/v1/launchkit');LK.jobs=d.jobs||[];LK.bal=d.balance_usd;const el=$('#lkJ');if(el){el.innerHTML=lkJobsHtml();lkJobBind();}}catch(e){}lkPoll();},6000);}
+function lkFoto(f){if(!f||!/^image\//.test(f.type)){toast('Pick a picture');return;}const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);LK.img=c.toDataURL('image/jpeg',.9);LK.q=null;lkDraw();};im.onerror=()=>toast('Could not read that picture');im.src=rd.result;};rd.readAsDataURL(f);}
+function lkJobBind(){document.querySelectorAll('[data-lkcopy]').forEach(b=>b.onclick=()=>{const j=LK.jobs.find(x=>x.id===b.dataset.j);const p=j&&(j.posts||[])[+b.dataset.lkcopy];if(p)lkCopy(p.text||'');});}
+function lkBind(){
+  ['#lkN','#lkT','#lkA','#lkS'].forEach(i=>{const x=$(i);if(x)x.oninput=()=>{lkGrab();if(LK.q){LK.q=null;const q=$('#lkQ');if(q)q.innerHTML='';}};});
+  const c3=document.querySelector('[data-lk3d]');if(c3)c3.onchange=()=>{LK.m3d=c3.checked;LK.q=null;const e=$('#lkE');if(e)e.innerHTML=lkEst();const q=$('#lkQ');if(q)q.innerHTML='';};
+  const f=$('#lkF');if(f)f.onchange=()=>lkFoto(f.files&&f.files[0]);
+  document.querySelectorAll('[data-lkact]').forEach(b=>b.onclick=async()=>{const a=b.dataset.lkact;
+    if(a==='connect'){connect();return;}
+    if(a==='nophoto'){LK.img=null;LK.q=null;lkDraw();return;}
+    if(a==='change'){LK.q=null;$('#lkQ').innerHTML='';const t=$('#lkN');if(t)t.focus();return;}
+    if(a==='quote'){lkGrab();if(LK.name.trim().length<2||!LK.ticker.trim()){toast('Add the name and the ticker');return;}if(LK.about.trim().length<5){toast('Describe it in one sentence');return;}
+      LK.busy=true;LK.q=null;lkDraw();
+      try{LK.q=await api('/v1/launchkit/quote',{method:'POST',body:JSON.stringify({name:LK.name,ticker:LK.ticker,about:LK.about,style:LK.style,image:LK.img||undefined,mascot_3d:LK.m3d})});}
+      catch(e){LK.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
+      LK.busy=false;lkDraw();return;}
+    if(a==='start'){b.disabled=true;b.textContent='Starting…';
+      try{const r=await api('/v1/launchkit/start',{method:'POST',body:'{}'});if(r.error){toast(r.error);b.disabled=false;b.textContent='Start';return;}
+        LK.q=null;toast('Making your kit. It shows up below.');const d=await api('/v1/launchkit');LK.jobs=d.jobs||[];LK.bal=d.balance_usd;lkDraw();lkPoll();
+        const el=$('#lkJ');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+      catch(e){toast(e.message||'Could not start');b.disabled=false;b.textContent='Start';}}
+  });
+  lkJobBind();lkPoll();
+}
+
 /* ---------- 2.82.175: Image, Voice, Gallery ---------- */
 const MD={ok:false,img:[],voice:[],formats:['square','landscape','portrait'],max:3000,bal:null};
-const IMG={sel:'fast',fmt:'square',prompt:'',busy:false,last:null,err:null};
+const IMG={sel:'top',fmt:'square',prompt:'',busy:false,last:null,err:null};
 const VOC={sel:'standard',voice:'',text:'',busy:false,last:null,err:null};
 const GAL={items:[],kind:'',busy:false,t:null};
 async function mdLoad(){try{const d=await api('/v1/ai/media');MD.ok=!!d.available;MD.img=d.image||[];MD.voice=d.voice||[];MD.formats=d.image_formats||MD.formats;MD.max=d.voice_max_chars||3000;MD.bal=d.balance_usd;}catch(e){MD.ok=false;}}
@@ -2877,11 +3029,11 @@ function clChip(k,v,l){return `<button class="vd-chip ${CL[k]===v?'on':''}" data
 function clLogoUp(f){if(!f)return;if(f.size>3e6){toast('Logo must be under 3 MB');return;}
   fetch(API+'/v1/clips/logo',{method:'POST',headers:Object.assign({},hdr(),{'Content-Type':f.type||'image/png'}),body:f}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.detail||'Upload failed');})).then(()=>{CL.logo=true;CL.info&&(CL.info.has_logo=true);CL.logoUrl=URL.createObjectURL(f);toast('Logo saved');clDraw();}).catch(e=>toast(e.message));}
 function clStep(k,l){return `<div class="cl-n"><span><b>${l}s</b> clips</span><div class="cl-st"><button class="btn btn-sm" data-cln="${k}:-1" aria-label="Fewer">−</button><b>${CL[k]}</b><button class="btn btn-sm" data-cln="${k}:1" aria-label="More">+</button></div></div>`;}
-function clJob(j){const pr=j.status==='done'?'':` <i class="vd-spin"></i>`;const lab={queued:'Waiting',fetching:'Getting the video',transcribing:'Listening',picking:'Finding the best moments',cutting:'Cutting',done:'Done',failed:'Stopped'}[j.status]||j.status;
+function clJob(j){const pr=j.status==='done'?'':` <i class="vd-spin"></i>`;const lab={queued:'Waiting',fetching:'Getting the video',transcribing:'Listening and watching',picking:'Finding the best moments',cutting:'Cutting',done:'Done',failed:'Stopped'}[j.status]||j.status;
   return `<div class="cl-job"><div class="cl-jh"><b class="cl-src">${E(j.source==='upload'?'Your upload':String(j.source).replace(/^https?:\/\/(www\.)?/,'').slice(0,42)+(String(j.source).length>50?'…':''))}</b><span class="cl-s ${j.status}">${lab}${pr}</span></div>
   <p class="note">${E(j.step||'')}${j.minutes?' · '+j.minutes+' min video':''}${j.price_usd!=null?' · '+usd(j.price_usd)+(j.status==='done'?' charged':''):''}</p>
   ${j.recap?clRecap(j):''}
-  ${(j.clips||[]).length?`<div class="cl-grid">${j.clips.map(c=>`<div class="cl-c">${c.url?`<video src="${E(c.url)}" controls playsinline preload="metadata"></video>`:'<div class="cl-tg">Sent to your Telegram</div>'}<b>${E(c.title||('Clip '+c.n))}</b><span>${c.len}s${(c.hashtags||[]).length?' · '+c.hashtags.map(h=>'#'+E(h)).join(' '):''}</span>${c.url?`<a class="btn btn-sm" href="${E(c.url)}" download>Download</a>`:''}</div>`).join('')}</div>`:''}</div>`;}
+  ${(j.clips||[]).length?`<div class="cl-grid">${j.clips.slice().sort((a,b)=>(b.score??-1)-(a.score??-1)).map(c=>`<div class="cl-c">${c.url?`<video src="${E(c.url)}" controls playsinline preload="metadata"></video>`:'<div class="cl-tg">Sent to your Telegram</div>'}${c.score!=null?`<em class="cl-sc ${c.score>=75?'hi':c.score>=50?'mid':''}" title="${E(c.why||'')}">🔥 ${c.score}/100</em>`:''}<b>${E(c.title||('Clip '+c.n))}</b>${c.why?`<small class="note">${E(c.why)}</small>`:''}<span>${c.len}s${(c.hashtags||[]).length?' · '+c.hashtags.map(h=>'#'+E(h)).join(' '):''}</span>${c.url?`<a class="btn btn-sm" href="${E(c.url)}" download>Download</a>`:''}</div>`).join('')}</div>`:''}</div>`;}
 
 function clRecap(j){const r=j.recap||{};const open=CL.rcOpen===j.id;
   return `<div class="cl-rc"><button class="btn btn-sm" data-clrc="${j.id}">${open?'Hide recap':'Show recap'}</button>${open?`<div class="cl-rcb">
@@ -4733,6 +4885,8 @@ async function load(){
   if(pm)await pm;
   await vdLoad();
   await tdLoad();
+  await lkLoad();
+  await mtLoad();
   await gpLoad();
   await mdLoad();
   await topxLoad();
