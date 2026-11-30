@@ -1152,6 +1152,7 @@ html.pwa footer.wrap{display:none}
 .mo-c:hover{border-color:rgba(34,240,138,.5)}.mo-c.on{border-color:var(--g);background:rgba(34,240,138,.07)}
 @media (max-width:640px){.mo-k{grid-template-columns:1fr 1fr}.mo-c{min-height:0}}
 .lk-f{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0 10px}.lk-f .inp,#lkS{width:100%}#lkS{margin-top:10px}
+.st-g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.st-g a{display:block;aspect-ratio:1;border-radius:12px;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%) 0 0/16px 16px;padding:4px}.st-g img{width:100%;height:100%;object-fit:contain}.st-cap{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.st-cap span{font:600 12px/1 var(--mono,monospace);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--tx)}.st-sz{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.st-sz button.on{border-color:#22f08a;color:#22f08a}@media (max-width:640px){.st-g{grid-template-columns:repeat(3,1fr)}}
 .lk-h{display:block;margin:16px 0 8px}.lk-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lk-i{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#0b0f0d}.lk-i img{display:block;width:100%;height:auto}
 .lk-pb{display:grid;grid-template-columns:1fr 3fr;gap:8px;align-items:start}.lk-i.pfp{border-radius:50%;aspect-ratio:1}.lk-i.pfp img{height:100%;object-fit:cover}
@@ -2254,7 +2255,7 @@ if(location.hash==='#image')TAB='image';
 if(location.hash==='#voice')TAB='voice';
 if(location.hash==='#gallery')TAB='gallery';
 if(location.hash==='#codes')TAB='codes';
-if(location.hash==='#kit'||location.hash==='#launchkit')TAB='kit';
+if(location.hash==='#kit'||location.hash==='#launchkit'||location.hash==='#stickers')TAB='kit';
 if(location.hash==='#motion')TAB='motion';
 if(location.hash==='#clips'||location.hash==='#clipping')TAB='clips';
 const STUDIO=['image','video','voice','3d','gallery'];
@@ -2317,7 +2318,7 @@ function introMaybe(){
 }
 
 /* ---------- tabs that exist for the public ---------- */
-function tabOpen(t){if(t==='motion')return !!(MOT.ok||DEMO||PREVIEW);if(t==='kit')return !!(LK.ok||DEMO||PREVIEW);if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
+function tabOpen(t){if(t==='motion')return !!(MOT.ok||DEMO||PREVIEW);if(t==='kit')return !!(LK.ok||ST.ok||DEMO||PREVIEW);if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
 function soon(){
   return `<section class="soon">${face('idle')}
   <span class="eyebrow rv d1"><b>●</b> OddsEngine AI</span>
@@ -2642,9 +2643,11 @@ function mtBind(){
 }
 
 /* ---------- 2.82.195: Launch Kit ---------- */
-const LK={ok:false,price:null,addon:0,jobs:[],bal:null,name:'',ticker:'',about:'',style:'',img:null,m3d:false,q:null,busy:false,t:null};
-async function lkLoad(){try{const d=await api('/v1/launchkit');LK.ok=!!d.available;LK.price=d.price;LK.addon=d.addon_3d_usd||0;LK.jobs=d.jobs||[];LK.bal=d.balance_usd;}catch(e){LK.ok=false;}}
-function lkEst(){if(!LK.price)return '';const parts=LK.price.parts.slice();let tot=LK.price.price_usd;if(LK.m3d){parts.push({what:'3D mascot that moves',usd:LK.addon});tot+=LK.addon;}
+const LK={ok:false,price:null,addon:0,stAddon:null,st:false,jobs:[],bal:null,name:'',ticker:'',about:'',style:'',img:null,m3d:false,q:null,busy:false,t:null};
+const ST={ok:false,sizes:{},caps:[],tg:false,jobs:[],n:12,img:null,desc:'',title:'',ticker:'',q:null,busy:false,t:null};
+async function stLoad(){try{const d=await api('/v1/stickers');ST.ok=!!d.available;ST.sizes=d.sizes||{};ST.caps=d.captions||[];ST.tg=!!d.telegram;ST.jobs=d.jobs||[];}catch(e){ST.ok=false;}}
+async function lkLoad(){try{const d=await api('/v1/launchkit');LK.ok=!!d.available;LK.price=d.price;LK.addon=d.addon_3d_usd||0;LK.stAddon=d.addon_stickers_usd;LK.jobs=d.jobs||[];LK.bal=d.balance_usd;}catch(e){LK.ok=false;}await stLoad();}
+function lkEst(){if(!LK.price)return '';const parts=LK.price.parts.slice();let tot=LK.price.price_usd;if(LK.m3d){parts.push({what:'3D mascot that moves',usd:LK.addon});tot+=LK.addon;}if(LK.st&&LK.stAddon){parts.push({what:'Telegram sticker pack (12)',usd:LK.stAddon});tot+=LK.stAddon;}
   return `<div class="td-est">${parts.map(p=>`<span>${E(p.what)}<b>${usd(p.usd)}</b></span>`).join('')}<span class="t">Total<b>${usd(tot)}</b></span></div>`;}
 function lkCopy(t){try{navigator.clipboard.writeText(t);toast('Copied');}catch(e){toast('Could not copy');}}
 function lkJob(j){const head=`<div class="h"><b>${E(j.name||'Launch Kit')} <span class="note">$${E(j.ticker||'')}</span></b><span>${j.price_usd!=null?usd(j.price_usd):''}</span></div>`;
@@ -2660,9 +2663,10 @@ function lkJob(j){const head=`<div class="h"><b>${E(j.name||'Launch Kit')} <span
     ${t.tagline?`<p class="note" style="margin-top:12px">Tagline: <b>${E(t.tagline)}</b></p>`:''}
     ${j.voice?`<span class="eyebrow lk-h">Voice intro</span><audio controls preload="none" src="${E(j.voice)}" style="width:100%"></audio>${j.voice_text?`<p class="note">${E(j.voice_text)}</p>`:''}`:''}
     ${j.mascot3d?`<span class="eyebrow lk-h">3D mascot</span><div class="vd-row">${j.mascot3d.image?img(j.mascot3d.image,'pfp'):''}<button class="btn btn-sm" data-go="3d">See it in the 3D tab</button></div>`:''}
+    ${j.stickers?`<span class="eyebrow lk-h">Sticker pack</span><p class="note">Made as its own pack, see Telegram sticker pack below.</p>`:''}
     ${j.refunded_usd?`<p class="note">${usd(j.refunded_usd)} went back to your balance for parts that did not work.</p>`:''}</div>`;}
 function lkJobsHtml(){return LK.jobs.length?LK.jobs.map(lkJob).join(''):'<p class="note">Your Launch Kits show up here. They also arrive in Telegram when you ask Your Engine in the chat.</p>';}
-function lkView(){const foto=!!LK.img;
+function lkView(){if(!LK.ok&&ST.ok&&!DEMO&&!PREVIEW)return `${hubSeg()}<section class="mhero"><span class="eyebrow rv"><b>●</b> OddsEngine AI · Stickers</span><h1 class="rv d1"><span class="shiny">Your mascot.<br>As a sticker pack.</span></h1></section>${stView()}`;const foto=!!LK.img;
   return `${hubSeg()}<section class="mhero">
     <span class="eyebrow rv"><b>●</b> OddsEngine AI · Launch Kit</span>
     <h1 class="rv d1"><span class="shiny">Everything for your launch.<br>One click.</span></h1>
@@ -2679,11 +2683,62 @@ function lkView(){const foto=!!LK.img;
     <input class="inp" id="lkS" maxlength="200" placeholder="Style and colors (optional), e.g. neon green cyberpunk, comic look" value="${E(LK.style)}">
     <div class="vd-photo">${foto?`<img src="${LK.img}" alt="Reference"><button class="btn btn-sm" data-lkact="nophoto">Remove</button><span class="note">Your mascot or logo is used as the reference.</span>`:`<span class="btn btn-sm vd-up">Add your mascot or logo<input type="file" id="lkF" accept="image/*"></span><span class="note">Optional. Keeps your character the same across everything.</span>`}</div>
     <div class="cl-row" style="margin-top:12px"><label class="cl-tog"><input type="checkbox" data-lk3d ${LK.m3d?'checked':''}> Add a 3D mascot that moves <em>+${usd(LK.addon||2.99)}</em></label></div>
+    ${LK.stAddon?`<div class="cl-row" style="margin-top:8px"><label class="cl-tog"><input type="checkbox" data-lkst ${LK.st?'checked':''}> Add a Telegram sticker pack of your mascot, 12 stickers in crypto slang <em>+${usd(LK.stAddon)}</em></label></div>`:''}
     <div id="lkE">${lkEst()}</div>
     <div class="vd-row" style="margin-top:16px">${connected()?`<button class="btn btn-g" data-lkact="quote" ${LK.busy?'disabled':''}>${LK.busy?'Getting the price…':'Get exact price'}</button>${LK.bal!=null?`<span class="note">Balance ${usd(LK.bal)}</span>`:''}`:`<button class="btn btn-g" data-lkact="connect">Connect wallet</button><span class="note">Paid from your Your Engine balance.</span>`}</div>
     <div id="lkQ">${LK.q?lkQuoteHtml():''}</div>
   </div></section>
-  <section style="margin-top:16px"><div class="card"><span class="eyebrow">Your Launch Kits</span><div class="vd-jobs" id="lkJ" style="margin-top:12px">${lkJobsHtml()}</div></div></section>`;}
+  <section style="margin-top:16px"><div class="card"><span class="eyebrow">Your Launch Kits</span><div class="vd-jobs" id="lkJ" style="margin-top:12px">${lkJobsHtml()}</div></div></section>
+  ${ST.ok?stView():''}`;}
+function stCaps(){const t=ST.ticker.trim().replace(/[^A-Za-z0-9]/g,'').toUpperCase();const l=(t?['$'+t]:[]).concat(ST.caps).slice(0,ST.n);return l.map(c=>`<span>${E(c)}</span>`).join('');}
+function stJob(j){const head=`<div class="h"><b>${E(j.title||'Sticker pack')} <span class="note">${E(String(j.n||''))} stickers</span></b><span>${j.price_usd!=null?usd(j.price_usd):''}</span></div>`;
+  if(j.status==='working')return `<div class="vd-j">${head}<div class="vd-wait"><i class="vd-spin"></i>${E(j.step||'Working')}, usually 1 to 3 minutes</div></div>`;
+  if(j.status!=='completed')return `<div class="vd-j">${head}<p class="note">That one did not work. Nothing was charged.</p></div>`;
+  return `<div class="vd-j">${head}<div class="vd-row">${j.pack?`<a class="btn btn-g btn-sm" href="${E(j.pack.link)}" target="_blank" rel="noopener">Add to Telegram</a>`:''}${j.zip?`<a class="btn btn-sm" href="${E(j.zip)}">Download PNGs (ZIP)</a>`:''}</div>
+    ${j.pack?'':'<p class="note">Link Telegram in the Engine tab and your next pack is added to Telegram with one tap.</p>'}
+    <div class="st-g" style="margin-top:10px">${(j.stickers||[]).map(x=>`<a href="${E(x.url||'#')}" target="_blank" rel="noopener" title="${E(x.line)}"><img src="${E(x.url||'')}" alt="${E(x.line)}" loading="lazy"></a>`).join('')}</div>
+    ${j.refunded_usd?`<p class="note">${usd(j.refunded_usd)} went back to your balance for stickers that did not work.</p>`:''}</div>`;}
+function stJobsHtml(){return ST.jobs.length?ST.jobs.map(stJob).join(''):'<p class="note">Your sticker packs show up here.</p>';}
+function stView(){const foto=!!ST.img;
+  return `<section style="margin-top:16px" id="stickers"><div class="card">
+    <span class="eyebrow">Telegram sticker pack</span>
+    <h3 style="margin-top:8px">Your mascot as stickers. GM to WAGMI.</h3>
+    <p class="sub">Send your character and get a full pack in crypto slang, added to your Telegram with one tap. Same character on every sticker, the words always spelled right.</p>
+    <div class="vd-photo">${foto?`<img src="${ST.img}" alt="Character"><button class="btn btn-sm" data-stact="nophoto">Remove</button><span class="note">This character is used for every sticker.</span>`:`<span class="btn btn-sm vd-up">Add your character<input type="file" id="stF" accept="image/*"></span><span class="note">Photo, logo or mascot. Only your own characters, no known brands.</span>`}</div>
+    ${foto?'':`<input class="inp" id="stD" maxlength="400" placeholder="No picture? Describe it, e.g. a grumpy green frog in a hoodie" value="${E(ST.desc)}" style="width:100%;margin-top:10px">`}
+    <div class="lk-f"><input class="inp" id="stT" maxlength="50" placeholder="Pack name, e.g. Frog King" value="${E(ST.title)}"><input class="inp" id="stK" maxlength="10" placeholder="Ticker (optional)" value="${E(ST.ticker)}"></div>
+    <div class="st-sz">${Object.keys(ST.sizes).map(n=>`<button class="btn btn-sm ${+n===ST.n?'on':''}" data-stn="${n}">${n} stickers · ${usd(ST.sizes[n])}</button>`).join('')}</div>
+    <div class="st-cap" id="stC">${stCaps()}</div>
+    <div class="vd-row" style="margin-top:14px">${connected()?`<button class="btn btn-g" data-stact="quote" ${ST.busy?'disabled':''}>${ST.busy?'Getting the price…':'Get exact price'}</button>${LK.bal!=null?`<span class="note">Balance ${usd(LK.bal)}</span>`:''}`:`<button class="btn btn-g" data-stact="connect">Connect wallet</button>`}</div>
+    <div id="stQ">${ST.q?stQuoteHtml():''}</div>
+    <div class="vd-jobs" id="stJ" style="margin-top:14px">${stJobsHtml()}</div>
+  </div></section>`;}
+function stQuoteHtml(){const q=ST.q;if(q.error)return `<div class="vd-q" style="border-color:var(--amber)"><p class="s" style="margin:0;color:var(--tx)">${E(q.error)}</p></div>`;
+  const low=LK.bal!=null&&LK.bal<q.price_usd;
+  return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div><div class="s">${E(q.what||'')}. ${E(q.delivery||'')}</div>
+    <div class="a">${low?`<button class="btn btn-g" data-go="ai">Top up first</button>`:`<button class="btn btn-g" data-stact="start">Start for ${usd(q.price_usd)}</button>`}<button class="btn" data-stact="change">Change</button></div></div>`;}
+function stGrab(){const g=i=>{const x=$(i);return x?x.value:null;};const d=g('#stD');if(d!==null)ST.desc=d;ST.title=g('#stT')||'';ST.ticker=g('#stK')||'';}
+function stPoll(){clearTimeout(ST.t);if(TAB!=='kit'||!ST.jobs.some(j=>j.status==='working'))return;
+  ST.t=setTimeout(async()=>{try{const d=await api('/v1/stickers');ST.jobs=d.jobs||[];const el=$('#stJ');if(el)el.innerHTML=stJobsHtml();}catch(e){}stPoll();},6000);}
+function stFoto(f){if(!f||!/^image\//.test(f.type)){toast('Pick a picture');return;}const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ST.img=c.toDataURL('image/jpeg',.9);ST.q=null;lkDraw();};im.onerror=()=>toast('Could not read that picture');im.src=rd.result;};rd.readAsDataURL(f);}
+function stBind(){
+  ['#stD','#stT','#stK'].forEach(i=>{const x=$(i);if(x)x.oninput=()=>{stGrab();ST.q=null;const q=$('#stQ');if(q)q.innerHTML='';if(i==='#stK'){const c=$('#stC');if(c)c.innerHTML=stCaps();}};});
+  const f=$('#stF');if(f)f.onchange=()=>stFoto(f.files&&f.files[0]);
+  document.querySelectorAll('[data-stn]').forEach(b=>b.onclick=()=>{ST.n=+b.dataset.stn;ST.q=null;lkDraw();});
+  document.querySelectorAll('[data-stact]').forEach(b=>b.onclick=async()=>{const a=b.dataset.stact;
+    if(a==='connect'){connect();return;}
+    if(a==='nophoto'){ST.img=null;ST.q=null;lkDraw();return;}
+    if(a==='change'){ST.q=null;$('#stQ').innerHTML='';return;}
+    if(a==='quote'){stGrab();if(!ST.img&&ST.desc.trim().length<5){toast('Add a picture or describe your character');return;}
+      ST.busy=true;ST.q=null;lkDraw();
+      try{ST.q=await api('/v1/stickers/quote',{method:'POST',body:JSON.stringify({image:ST.img||undefined,character:ST.desc,title:ST.title,ticker:ST.ticker,count:ST.n})});}
+      catch(e){ST.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
+      ST.busy=false;lkDraw();return;}
+    if(a==='start'){b.disabled=true;b.textContent='Starting…';
+      try{const r=await api('/v1/stickers/start',{method:'POST',body:'{}'});if(r.error){toast(r.error);b.disabled=false;b.textContent='Start';return;}
+        ST.q=null;toast('Making your stickers. They show up below.');await stLoad();lkDraw();stPoll();}
+      catch(e){toast(e.message||'Could not start');b.disabled=false;b.textContent='Start';}}
+  });stPoll();}
 function lkQuoteHtml(){const q=LK.q;if(q.error)return `<div class="vd-q" style="border-color:var(--amber)"><p class="s" style="margin:0;color:var(--tx)">${E(q.error)}</p></div>`;
   const low=LK.bal!=null&&LK.bal<q.price_usd;
   return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div>
@@ -2698,6 +2753,7 @@ function lkFoto(f){if(!f||!/^image\//.test(f.type)){toast('Pick a picture');retu
 function lkJobBind(){document.querySelectorAll('[data-lkcopy]').forEach(b=>b.onclick=()=>{const j=LK.jobs.find(x=>x.id===b.dataset.j);const p=j&&(j.posts||[])[+b.dataset.lkcopy];if(p)lkCopy(p.text||'');});}
 function lkBind(){
   ['#lkN','#lkT','#lkA','#lkS'].forEach(i=>{const x=$(i);if(x)x.oninput=()=>{lkGrab();if(LK.q){LK.q=null;const q=$('#lkQ');if(q)q.innerHTML='';}};});
+  const cs=document.querySelector('[data-lkst]');if(cs)cs.onchange=()=>{LK.st=cs.checked;LK.q=null;const e=$('#lkE');if(e)e.innerHTML=lkEst();const q=$('#lkQ');if(q)q.innerHTML='';};
   const c3=document.querySelector('[data-lk3d]');if(c3)c3.onchange=()=>{LK.m3d=c3.checked;LK.q=null;const e=$('#lkE');if(e)e.innerHTML=lkEst();const q=$('#lkQ');if(q)q.innerHTML='';};
   const f=$('#lkF');if(f)f.onchange=()=>lkFoto(f.files&&f.files[0]);
   document.querySelectorAll('[data-lkact]').forEach(b=>b.onclick=async()=>{const a=b.dataset.lkact;
@@ -2706,7 +2762,7 @@ function lkBind(){
     if(a==='change'){LK.q=null;$('#lkQ').innerHTML='';const t=$('#lkN');if(t)t.focus();return;}
     if(a==='quote'){lkGrab();if(LK.name.trim().length<2||!LK.ticker.trim()){toast('Add the name and the ticker');return;}if(LK.about.trim().length<5){toast('Describe it in one sentence');return;}
       LK.busy=true;LK.q=null;lkDraw();
-      try{LK.q=await api('/v1/launchkit/quote',{method:'POST',body:JSON.stringify({name:LK.name,ticker:LK.ticker,about:LK.about,style:LK.style,image:LK.img||undefined,mascot_3d:LK.m3d})});}
+      try{LK.q=await api('/v1/launchkit/quote',{method:'POST',body:JSON.stringify({name:LK.name,ticker:LK.ticker,about:LK.about,style:LK.style,image:LK.img||undefined,mascot_3d:LK.m3d,stickers:LK.st})});}
       catch(e){LK.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
       LK.busy=false;lkDraw();return;}
     if(a==='start'){b.disabled=true;b.textContent='Starting…';
@@ -2715,7 +2771,7 @@ function lkBind(){
         const el=$('#lkJ');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
       catch(e){toast(e.message||'Could not start');b.disabled=false;b.textContent='Start';}}
   });
-  lkJobBind();lkPoll();
+  lkJobBind();lkPoll();if(ST.ok)stBind();
 }
 
 /* ---------- 2.82.175: Image, Voice, Gallery ---------- */
