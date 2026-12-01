@@ -5032,6 +5032,10 @@ document.addEventListener('click',ev=>{
     document.body.appendChild(m);return;}
 });
 {const _yeRender=render;render=function(){_yeRender.apply(this,arguments);try{yeVids();}catch(e){}};}
+
+/* 2.82.214: a link with an unknown #part (for example #pins while that tab is off) made the browser jump to the empty bottom of the page. Always start at the top. */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('load',()=>{[50,400,1200].forEach(ms=>setTimeout(()=>{if(!/token=|trade=/.test(location.hash)&&window.scrollY>0&&!document.body.classList.contains('chatmode'))window.scrollTo(0,0);},ms));});
 </script>
 </body>
 </html>
