@@ -3063,9 +3063,9 @@ const GP={ok:false,gpus:[],setups:[],hours:[1,2,4,8],rentals:[],bal:null,setup:'
 const GP_USES=[
  ['IMAGES','Make as many images as you want, no limits','comfyui','rtx4090'],
  ['YOUR OWN AI','Run your own private AI chat, no filters','chat','a100'],
- ['YOUR MASCOT','Train your character so it looks the same in every post','jupyter','rtx4090'],
+ ['YOUR MASCOT','Train your character so it looks the same in every post','lora','rtx4090'],
  ['TRAIN MODELS','Teach a model your style, data or niche','jupyter','h100'],
- ['3D AND ANIMATION','Render scenes in minutes, not hours','jupyter','rtx4090'],
+ ['3D AND ANIMATION','Full Blender in your browser, render on the GPU','blender','rtx4090'],
  ['THE BIG STUFF','Huge models, research, heavy jobs','jupyter','b200']];
 async function gpLoad(){try{const d=await api('/v1/ai/gpu');GP.ok=!!d.available;GP.gpus=d.gpus||[];GP.setups=d.setups||[];GP.hours=d.hours||[1,2,4,8];GP.rentals=d.rentals||[];GP.bal=d.balance_usd;}catch(e){GP.ok=false;}
   try{const u=await api('/v1/stats/usage');GP.stats=u.gpu||null;}catch(e){GP.stats=null;}}

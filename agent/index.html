@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Agent · Your own AI agent | OddsEngine</title>
+<meta name="description" content="Get your own AI agent. Name it, give it your brand or let it make one, and tell it what you want: videos, pictures, merch, clips, stickers and more. It checks its own work and never spends more than your budget.">
+<link rel="canonical" href="https://engine.oddsengine.live/agent/">
+<meta name="theme-color" content="#030605">
+<meta property="og:type" content="website"><meta property="og:site_name" content="OddsEngine">
+<meta property="og:title" content="My Agent · Your own AI agent"><meta property="og:description" content="Name it, brand it, tell it what you want. Videos, pictures, merch, clips and more, made for you.">
+<meta property="og:url" content="https://engine.oddsengine.live/agent/"><meta property="og:image" content="https://engine.oddsengine.live/og/og-engine.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@OddsEngine">
+<link rel="icon" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>window.ODDSENGINE_API = "https://web-production-6b61c.up.railway.app";</script>
+<style>
+:root{--bg:#030605;--card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+--tx:#ecf5ef;--dim:#9fb2a7;--dim2:#62756a;--g:#22f08a;--g2:#7dffbd;--red:#ff5d6c;--amber:#ffb547;
+--disp:'Unbounded',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--body);font-size:15px;line-height:1.5;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--g2)}button{font:inherit;color:inherit}
+.aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.55;
+background:radial-gradient(40% 35% at 20% 20%,rgba(34,240,138,.22),transparent 70%),radial-gradient(35% 30% at 80% 10%,rgba(80,140,255,.16),transparent 70%),radial-gradient(45% 40% at 70% 80%,rgba(34,240,138,.12),transparent 70%);
+animation:au 22s ease-in-out infinite alternate}
+@keyframes au{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3%,-2%) rotate(8deg)}100%{transform:translate(-3%,3%) rotate(-6deg)}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+.top{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:10px;margin:10px auto 0;max-width:1040px;padding:8px 10px 8px 14px;border:1px solid var(--line2);border-radius:999px;background:rgba(6,12,9,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top .brand{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.05em;text-decoration:none;color:var(--tx);white-space:nowrap}
+.top .brand img{width:22px;height:22px;border-radius:6px}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--dim);white-space:nowrap}
+.chip b{color:var(--tx);font-family:var(--mono);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font-family:var(--disp);font-weight:700;font-size:11.5px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .25s,opacity .2s;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+.btn-g{background:var(--g);color:#02130a;border-color:transparent;box-shadow:0 0 0 0 rgba(34,240,138,.0),0 8px 30px -10px rgba(34,240,138,.7)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-s{min-height:34px;padding:7px 12px;font-size:10.5px}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(34px,7vw,66px);line-height:1.02;letter-spacing:-.02em;margin:10px 0 14px}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(19px,3vw,24px);letter-spacing:-.01em;margin:4px 0 6px}
+h3{font-family:var(--disp);font-size:14.5px;font-weight:700;margin:0 0 4px;letter-spacing:.01em}
+.shiny{background:linear-gradient(110deg,var(--tx) 30%,var(--g2) 45%,#fff 50%,var(--g2) 55%,var(--tx) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 5s linear infinite}
+@keyframes sh{0%{background-position:150% 0}100%{background-position:-50% 0}}
+.sub{color:var(--dim);font-size:16px;max-width:640px}
+.dim{color:var(--dim)}.small{font-size:12.5px}.mono{font-family:var(--mono)}
+.card+.card{margin-top:12px}
+.grid>.card+.card,.feat>.card+.card,.kit .card+.card{margin-top:0}
+.card{position:relative;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:18px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(34,240,138,.10),transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.hero{padding:44px 0 20px}
+.feat{display:grid;gap:10px;margin:22px 0}
+@media(min-width:720px){.feat{grid-template-columns:repeat(4,1fr)}}
+.feat .card{padding:14px}.feat .ico{font-size:20px;margin-bottom:6px}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
+.steps{display:flex;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+.steps span{flex:1;min-width:0;padding:8px 4px;border-radius:12px;border:1px solid var(--line);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim2);text-align:center;font-family:var(--disp);font-weight:700;letter-spacing:.03em}
+.steps span.on{color:#02130a;background:var(--g);border-color:transparent}
+.steps span.ok{color:var(--g2);border-color:rgba(34,240,138,.35)}
+label{display:block;font-size:12.5px;color:var(--dim);margin:12px 0 6px}
+input[type=text],input[type=number],input[type=url],textarea,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--tx);font:inherit;font-size:15px;outline:none;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:rgba(34,240,138,.6)}
+textarea{min-height:96px;resize:vertical}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:13px}
+.pill.on{background:rgba(34,240,138,.14);border-color:rgba(34,240,138,.6);color:var(--g2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.choice{cursor:pointer;transition:border-color .2s,transform .15s}.choice:hover{border-color:var(--line2);transform:translateY(-2px)}
+.choice.on{border-color:rgba(34,240,138,.7);box-shadow:0 0 0 1px rgba(34,240,138,.4) inset}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.opts{grid-template-columns:repeat(4,1fr)}}
+.opt{border:1px solid var(--line);border-radius:18px;padding:10px;background:#f4f4f1;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.opt img{width:100%;aspect-ratio:1/1;object-fit:contain;display:block}
+.opt .lk{margin-top:8px;background:#fff;border-radius:10px;padding:6px}
+.opt .lk img{aspect-ratio:auto;max-height:60px}
+.opt.on{box-shadow:0 0 0 3px var(--g)}.opt:hover{transform:translateY(-2px)}
+.sk{display:flex;gap:12px;align-items:flex-start}
+.sk .tx{flex:1;min-width:0}.sk .pr{color:var(--g2);font-size:12px;margin-top:4px}
+.tg{position:relative;width:46px;height:28px;flex:none;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line2);cursor:pointer;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfd8d3;transition:transform .2s,background .2s}
+.tg.on{background:rgba(34,240,138,.5)}.tg.on::after{transform:translateX(18px);background:#fff}
+.tg.dis{opacity:.35;pointer-events:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line2);color:var(--dim);margin-left:6px;vertical-align:middle}
+.badge.g{color:#02130a;background:var(--g);border-color:transparent}
+.agent{display:flex;gap:16px;align-items:center}
+.face{width:86px;height:86px;border-radius:50%;flex:none;object-fit:cover;background:var(--card2);box-shadow:0 0 0 2px rgba(34,240,138,.5),0 0 40px -6px rgba(34,240,138,.6)}
+.face.live{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(34,240,138,.5),0 0 30px -8px rgba(34,240,138,.5)}50%{box-shadow:0 0 0 2px rgba(34,240,138,.9),0 0 60px -4px rgba(34,240,138,.8)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-family:var(--disp);font-weight:800;font-size:22px}
+.stats span{font-size:11.5px;color:var(--dim)}
+.task textarea{min-height:110px;font-size:16px}
+.budget{display:flex;align-items:center;gap:10px}.budget input[type=range]{flex:1;accent-color:var(--g)}
+.prog{margin-top:12px;font-size:13.5px;color:var(--dim)}
+.prog li{margin:3px 0}.prog .now{color:var(--g2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 12px;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;color:var(--dim)}
+.tabs button.on{color:#02130a;background:var(--g);border-color:transparent;font-weight:600}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.log .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:16px}
+.log .t{flex:1;min-width:0}.log .t p{margin:2px 0 0;color:var(--dim);font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.log .c{font-family:var(--mono);font-size:12.5px;color:var(--dim);white-space:nowrap}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs a,.thumbs img,.thumbs video{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--card2);display:block}
+.gal{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.gal{grid-template-columns:repeat(4,1fr)}}
+.gal .it{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.gal img,.gal video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111}
+.gal .m{padding:8px;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
+.kit{display:grid;gap:10px}
+@media(min-width:720px){.kit{grid-template-columns:repeat(2,1fr)}}
+.kit .it{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.kit .pv{border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#1a1f1c 0 25%,#232a26 0 50%) 0 0/16px 16px;display:grid;place-items:center;min-height:120px}
+.kit .pv.lt{background:#f4f4f1}
+.kit img{max-width:100%;max-height:220px;display:block}
+.kit .m{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.sw{display:flex;gap:6px;margin-top:6px}.sw i{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);display:block}
+.note{font-size:12.5px;color:var(--dim2)}
+.err{color:var(--red)}
+.sheet{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.sheet.show{display:flex}
+.sheet .box{width:100%;max-width:460px;margin:16px;border-radius:24px;border:1px solid var(--line2);background:#07100c;padding:20px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.sheet .box .btn{width:100%;margin-top:8px}
+.code{font-family:var(--mono);font-size:30px;letter-spacing:.2em;text-align:center;padding:14px;border-radius:14px;background:rgba(0,0,0,.4);margin:10px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:99;padding:11px 16px;border-radius:999px;background:#0e1a14;border:1px solid var(--line2);font-size:13.5px;transition:all .25s;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--g);pointer-events:none;z-index:200}
+.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--g);animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+.foot{margin-top:40px;text-align:center;color:var(--dim2);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="top">
+  <a class="brand" href="../"><img src="../icon-180.png" alt="">OddsEngine</a>
+  <span class="sp"></span>
+  <span class="chip hide" id="balChip">Balance <b id="bal">$0.00</b></span>
+  <button class="btn btn-s" id="loginBtn">Log in</button>
+</div>
+<main class="wrap" id="app"><div class="hero"><span class="spin"></span></div></main>
+<div class="sheet" id="sheet"><div class="box" id="sheetIn"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const API=window.ODDSENGINE_API||'';
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>Math.round(Number(v||0)*100)+'%';
+let TOKEN='';try{TOKEN=localStorage.getItem('oe_engine')||'';}catch(e){}
+let TG_INIT='';try{TG_INIT=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';if(TG_INIT){Telegram.WebApp.ready();Telegram.WebApp.expand();}}catch(e){}
+let S=null, TAB='do', BRANDMODE=null, PICK=null, POLL=null, WIZ=null, FILE=null, TASKIMG=null;
+function hdr(){const h={'Content-Type':'application/json'};if(TOKEN)h['X-OddsEngine-Key']=TOKEN;return h;}
+async function api(p,opt){const r=await fetch(API+p,Object.assign({headers:hdr()},opt||{}));let j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok){const m=(j&&(typeof j.error==='string'?j.error:(j.error&&j.error.message)||j.detail))||('error '+r.status);const er=new Error(m);er.status=r.status;throw er;}return j;}
+const post=(b)=>api('/v1/myagent',{method:'POST',body:JSON.stringify(b)});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);}
+function sheet(h){$('#sheetIn').innerHTML=h;$('#sheet').classList.add('show');}
+function unsheet(){$('#sheet').classList.remove('show');}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')unsheet();});
+
+/* ---------- login ---------- */
+const WALLETS=[];addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d&&d.provider&&!WALLETS.some(w=>w.info.uuid===d.info.uuid))WALLETS.push(d);});
+try{dispatchEvent(new Event('eip6963:requestProvider'));}catch(e){}
+function loginSheet(){
+  const hasEth=WALLETS.length||window.ethereum;
+  sheet(`<h2>Log in</h2><p class="dim">Your agent, your balance and everything it makes live with your account. Same login as Your Engine.</p>
+  ${hasEth?'<button class="btn btn-g" data-l="w">Connect wallet</button>':''}
+  <button class="btn ${hasEth?'':'btn-g'}" data-l="t">Log in with Telegram</button>
+  <a class="btn" href="../">Open Your Engine</a>
+  <p class="note" style="margin-top:12px">Telegram works once your Telegram is linked to your wallet. New here? Connect a wallet, or start the bot and link it there.</p>`);
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>b.dataset.l==='w'?walletLogin():tgLogin());
+}
+async function walletLogin(){
+  const p=WALLETS[0]?WALLETS[0].provider:window.ethereum;if(!p){toast('No wallet found in this browser');return;}
+  try{const [a]=await p.request({method:'eth_requestAccounts'});const n=await api('/v1/engine/nonce?address='+a);
+    const sig=await p.request({method:'personal_sign',params:[n.message,a]});
+    const r=await api('/v1/engine/login',{method:'POST',body:JSON.stringify({address:a,signature:sig})});
+    TOKEN=r.token;try{localStorage.setItem('oe_engine',TOKEN);}catch(e){}unsheet();toast('Logged in');load();
+  }catch(e){toast(e&&e.code===4001?'You cancelled the signature':'Could not log in: '+(e.message||e));}
+}
+let AL=null,ALT=null;
+async function tgLogin(){
+  try{AL=await api('/v1/engine/applogin/start',{method:'POST',body:'{}'});
+    sheet(`<h2>Confirm in Telegram</h2><p class="dim">Telegram opens with a message from Your Engine. Tap <b>Confirm login</b>, then come back here.</p>
+    <a class="btn btn-g" href="${E(AL.telegram)}" target="_blank" rel="noopener">Open Telegram</a>
+    <p class="note"><span class="spin"></span> Waiting for your confirmation</p><button class="btn" onclick="unsheet()">Cancel</button>`);
+    try{window.open(AL.telegram,'_blank');}catch(e){}alPoll();
+  }catch(e){toast(e.message||'Could not start the login');}
+}
+function alPoll(){clearTimeout(ALT);if(!AL)return;ALT=setTimeout(async()=>{try{const r=await api('/v1/engine/applogin/poll?code='+AL.code);
+  if(r.state==='ok'&&r.token){TOKEN=r.token;try{localStorage.setItem('oe_engine',TOKEN);}catch(e){}AL=null;unsheet();toast('Logged in');load();return;}
+  if(r.state==='waiting')return alPoll();toast('That login expired, try again');}catch(e){alPoll();}},2000);}
+$('#loginBtn').onclick=()=>{if(TOKEN){if(confirm('Log out on this device?')){TOKEN='';try{localStorage.removeItem('oe_engine');}catch(e){}load();}return;}loginSheet();};
+
+/* ---------- load ---------- */
+async function load(){
+  if(!TOKEN&&TG_INIT){try{const r=await api('/v1/engine/tglogin',{method:'POST',body:JSON.stringify({init_data:TG_INIT})});if(r.token){TOKEN=r.token;try{localStorage.setItem('oe_engine',TOKEN);}catch(e){}}}catch(e){}}
+  $('#loginBtn').textContent=TOKEN?'Log out':'Log in';
+  if(!TOKEN){S=null;render();return;}
+  try{S=await api('/v1/myagent');}catch(e){if(e.status===401){TOKEN='';try{localStorage.removeItem('oe_engine');}catch(_){}}S=null;}
+  render();
+}
+function render(){
+  const app=$('#app');
+  $('#balChip').classList.toggle('hide',!(S&&S.on));if(S&&S.on)$('#bal').textContent=usd(S.balance_usd);
+  if(!TOKEN){app.innerHTML=heroHTML(false);bindHero();fx();return;}
+  if(!S||!S.on){app.innerHTML=heroHTML(true);bindHero();fx();return;}
+  const a=S.agent;
+  if(!a){app.innerHTML=wizardHTML(1);bindWizard();fx();return;}
+  const b=a.brand||{};
+  if(WIZ||(!b.icon&&WIZ!==false)){WIZ=WIZ||2;app.innerHTML=wizardHTML(WIZ);bindWizard();fx();return;}
+  app.innerHTML=homeHTML();bindHome();fx();
+}
+
+/* ---------- hero ---------- */
+function heroHTML(soon){
+  return `<section class="hero rv"><span class="chip">My Agent ${soon?'· opens soon':''}</span>
+  <h1><span class="shiny">Get your own agent.</span></h1>
+  <p class="sub">Name it. Give it your brand, or let it make one for you. Then tell it what you want: it makes videos, pictures, merch, clips and stickers, checks its own work and never spends more than your budget.</p>
+  <div class="row" style="margin-top:18px">${soon?'<span class="chip">We are switching it on very soon</span>':'<button class="btn btn-g" id="heroGo">Get your agent</button>'}<a class="btn" href="https://t.me/OddsEnginePublicBot" target="_blank" rel="noopener">Open in Telegram</a></div></section>
+  <section class="feat">
+  ${[['🪪','Yours','Give it a name and a face. It works only for you.'],['🎨','On brand','Upload your logo, or it designs logo, colors, name and slogan for you.'],['⚡','Does the work','Videos, pictures, merch, clips, stickers, 3D, crypto research.'],['🛡️','Never overspends','You set the budget for every job. It can not go above it.']]
+    .map(x=>`<div class="card rv"><div class="ico">${x[0]}</div><h3>${x[1]}</h3><p class="dim small" style="margin:0">${x[2]}</p></div>`).join('')}
+  </section>`;
+}
+function bindHero(){const g=$('#heroGo');if(g)g.onclick=()=>loginSheet();}
+
+/* ---------- wizard ---------- */
+function stepsHTML(n){const t=['Name','Brand','Skills','Activate'];return `<div class="steps">${t.map((x,i)=>`<span class="${i+1===n?'on':(i+1<n?'ok':'')}">${i+1}. ${x}</span>`).join('')}</div>`;}
+function wizardHTML(n){
+  const a=S.agent;
+  let h=`<section class="hero rv" style="padding-top:28px"><span class="chip">Set up your agent</span>${stepsHTML(n)}`;
+  if(n===1){
+    h+=`<div class="card rv"><h2>What do you call your agent?</h2><p class="dim">Pick any name. You can change it later.</p>
+    <label for="nm">Name</label><input type="text" id="nm" maxlength="24" placeholder="e.g. Ribbit, Nova, Mr Pump" value="${E(a&&a.name||'')}">
+    <label>How should it talk?</label><div class="pills" id="tones">${S.tones.map(t=>`<button class="pill" data-t="${t}">${t}</button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn btn-g" id="nmGo">${a?'Save':'Create my agent'}</button></div></div>`;
+  }else if(n===2){
+    const d=a.brand_draft;
+    h+=`<div class="card rv"><h2>Give ${E(a.name)} your brand</h2><p class="dim">Everything ${E(a.name)} makes follows it: colors, logo, name and tone.</p>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card choice ${BRANDMODE==='up'?'on':''}" data-bm="up"><h3>📁 I have a brand</h3><p class="dim small" style="margin:0">Upload your logo. Free. ${E(a.name)} builds your banner, profile picture and share card from it.</p></div>
+      <div class="card choice ${BRANDMODE==='make'?'on':''}" data-bm="make"><h3>✨ Make it for me</h3><p class="dim small" style="margin:0">Say what it is about. ${E(a.name)} designs ${S.pricing.brand.logos} logos, colors, name and slogan. About ${usd(S.pricing.brand.price_usd)}.</p></div>
+    </div><div id="bmBox"></div></div>`;
+    if(d&&d.options&&d.options.length){h+=`<div class="card rv" style="margin-top:12px" id="draftBox">${draftHTML(d)}</div>`;}
+    h+=`<div class="row" style="margin-top:12px"><button class="btn" id="skipBrand">Skip for now</button></div>`;
+  }else if(n===3){
+    h+=`<div class="card rv"><h2>What should ${E(a.name)} do?</h2><p class="dim">Switch skills on or off. Prices are what you pay per piece, always shown before anything starts.</p>${skillsHTML()}
+    <div class="row" style="margin-top:14px"><button class="btn btn-g" id="skGo">Next</button></div></div>`;
+  }else{
+    h+=activateHTML(true);
+  }
+  return h+'</section>';
+}
+function draftHTML(d){
+  return `<h2>Pick your favourite</h2><p class="dim small">Every logo was checked by a vision model: no text in the symbol, no known brands, nothing broken.</p>
+  <div class="opts">${d.options.map(o=>`<div class="opt ${PICK===o.id?'on':''}" data-o="${E(o.id)}"><img src="${E(o.icon)}" alt="Logo idea" loading="lazy"><div class="lk"><img src="${E(o.preview)}" alt=""></div></div>`).join('')}</div>
+  <div class="grid g2" style="margin-top:10px"><div><label>Brand name</label><input type="text" id="dName" maxlength="32" value="${E(d.name||'')}"></div>
+  <div><label>Slogan</label><input type="text" id="dSlogan" maxlength="60" value="${E(d.slogan||'')}"></div></div>
+  <label>Font</label><div class="pills" id="dFont">${S.fonts.map(f=>`<button class="pill ${f.key===d.font?'on':''}" data-f="${f.key}">${E(f.name)}</button>`).join('')}</div>
+  <div class="sw">${(d.colors||[]).map(c=>`<i style="background:${E(c)}" title="${E(c)}"></i>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn btn-g" id="pickGo" ${PICK?'':'disabled'}>Use this logo</button><button class="btn" id="moreGo">Make new ones</button></div>`;
+}
+function skillsHTML(){
+  return `<div class="grid g2" style="margin-top:10px">${S.skills.map(s=>`<div class="card"><div class="sk"><div class="tx"><h3>${E(s.name)}${s.soon?'<span class="badge">soon</span>':''}</h3><p class="dim small" style="margin:0">${E(s.about)}</p><div class="pr">${E(s.price)}</div></div>
+  <div class="tg ${s.on?'on':''} ${s.live?'':'dis'}" data-sk="${s.key}" role="switch" aria-checked="${s.on}" tabindex="0"></div></div></div>`).join('')}</div>`;
+}
+function bonusLine(){
+  const t=(S.pricing.bonus_tiers||[]).filter(x=>x.bonus>0.0049);
+  if(!t.length&&!(S.pricing.bonus_odds>0.0049))return '';
+  return `<p class="dim small">Top up bonus for agent owners: ${t.map(x=>`+${pct(x.bonus)} from ${usd(x.from_usd)}`).join(', ')}${S.pricing.bonus_odds>0.0049?`${t.length?', ':''}+${pct(S.pricing.bonus_odds)} extra with $ODDS`:''}.</p>`;
+}
+function activateHTML(wiz){
+  const a=S.agent;
+  if(a.active)return `<div class="card rv"><h2>${E(a.name)} is active 🟢</h2><p class="dim">Tell it what to do.</p><button class="btn btn-g" id="toHome">Let's go</button></div>`;
+  const fehlt=Math.max(0,S.activate_usd-S.deposited_usd);
+  return `<div class="card rv"><h2>Activate ${E(a.name)}</h2>
+  <p class="dim">Top up ${usd(S.activate_usd)} once. All of it stays your balance, the activation itself costs nothing.</p>${bonusLine()}
+  ${S.can_activate?'<button class="btn btn-g" id="actGo">Activate now</button>':`<p>You need ${usd(fehlt)} more.</p><div class="row"><a class="btn btn-g" href="../#ai">Top up</a><button class="btn" id="actCheck">I topped up</button></div>`}
+  <p class="note" style="margin-top:10px">Top up with $ODDS, ETH, USDC or $TORCH on the Account tab of Your Engine.</p>
+  ${wiz?'<div class="row" style="margin-top:10px"><button class="btn" id="toHome">Look around first</button></div>':''}</div>`;
+}
+function bindWizard(){
+  const a=S.agent;
+  let tone=a&&a.brand&&a.brand.tone||null;
+  document.querySelectorAll('#tones .pill').forEach(p=>{if(p.dataset.t===tone)p.classList.add('on');p.onclick=()=>{tone=p.dataset.t;document.querySelectorAll('#tones .pill').forEach(x=>x.classList.toggle('on',x===p));};});
+  const ng=$('#nmGo');if(ng)ng.onclick=()=>run(ng,async()=>{S=await post({action:'create',name:$('#nm').value,tone});WIZ=2;render();});
+  document.querySelectorAll('[data-bm]').forEach(c=>c.onclick=()=>{BRANDMODE=c.dataset.bm;render();});
+  const box=$('#bmBox');
+  if(box&&BRANDMODE==='up'){box.innerHTML=`<div style="margin-top:14px"><label>Your logo (PNG with transparent background works best)</label><input type="file" id="upF" accept="image/png,image/jpeg,image/webp">
+    <div class="grid g2"><div><label>Brand name</label><input type="text" id="upN" maxlength="32" value="${E(a.brand&&a.brand.name||a.name)}"></div><div><label>Slogan (optional)</label><input type="text" id="upS" maxlength="60" value="${E(a.brand&&a.brand.slogan||'')}"></div></div>
+    <label>What is it about? (optional)</label><input type="text" id="upA" maxlength="400" value="${E(a.brand&&a.brand.about||'')}">
+    <label>Website or X (optional)</label><input type="text" id="upW" maxlength="120" value="${E(a.brand&&a.brand.website||'')}">
+    <label>Font for the name</label><div class="pills" id="upFont">${S.fonts.map((f,i)=>`<button class="pill ${i===0?'on':''}" data-f="${f.key}">${E(f.name)}</button>`).join('')}</div>
+    <label class="row" style="gap:8px"><input type="checkbox" id="upR"> This logo is mine or I may use it.</label>
+    <div class="row" style="margin-top:14px"><button class="btn btn-g" id="upGo">Build my brand kit</button></div></div>`;
+    let font='bold';document.querySelectorAll('#upFont .pill').forEach(p=>p.onclick=()=>{font=p.dataset.f;document.querySelectorAll('#upFont .pill').forEach(x=>x.classList.toggle('on',x===p));});
+    $('#upF').onchange=async e=>{FILE=e.target.files[0]?await small(e.target.files[0],1600):null;};
+    $('#upGo').onclick=()=>run($('#upGo'),async()=>{if(!FILE)throw new Error('Pick your logo file first');if(!$('#upR').checked)throw new Error('Please confirm the logo is yours');
+      S=await post({action:'brand_upload',image:FILE,name:$('#upN').value,slogan:$('#upS').value,about:$('#upA').value,website:$('#upW').value,font,tone});WIZ=3;toast('Brand kit ready');render();});
+  }
+  if(box&&BRANDMODE==='make'){box.innerHTML=`<div style="margin-top:14px"><label>What is it about? Say it like you would to a designer.</label>
+    <textarea id="mkB" maxlength="800" placeholder="e.g. a degen frog in a suit, dark green and gold, funny but premium, for a meme coin community">${E(a.brand&&a.brand.brief||'')}</textarea>
+    <label>Brand name (optional, otherwise ${E(a.name)} suggests one)</label><input type="text" id="mkN" maxlength="32" value="${E(a.brand&&a.brand.name||'')}">
+    <div class="row" style="margin-top:14px"><button class="btn btn-g" id="mkGo">Make ${S.pricing.brand.logos} logos · about ${usd(S.pricing.brand.price_usd)}</button></div>
+    <p class="note">You pay only what it really costs, at most ${usd(S.pricing.brand.max_usd)}. If no logo passes the checks, nothing is charged.</p><div id="mkProg" class="prog"></div></div>`;
+    $('#mkGo').onclick=()=>run($('#mkGo'),async()=>{const r=await post({action:'brand_make',brief:$('#mkB').value,name:$('#mkN').value,confirm:true});watch(r.job,'#mkProg',async j=>{
+      if(j.status==='done'){S=await api('/v1/myagent');PICK=null;render();setTimeout(()=>{const d=$('#draftBox');if(d)d.scrollIntoView({behavior:'smooth'});},150);}else toast(j.step||'That did not work');});});
+  }
+  bindDraft();
+  const sk=$('#skipBrand');if(sk)sk.onclick=()=>{WIZ=3;render();};
+  bindSkills();
+  const sg=$('#skGo');if(sg)sg.onclick=()=>{WIZ=4;render();};
+  bindActivate();
+}
+function bindDraft(){
+  document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{PICK=o.dataset.o;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===o));const g=$('#pickGo');if(g)g.disabled=false;});
+  let font=null;document.querySelectorAll('#dFont .pill').forEach(p=>p.onclick=()=>{font=p.dataset.f;document.querySelectorAll('#dFont .pill').forEach(x=>x.classList.toggle('on',x===p));});
+  const pg=$('#pickGo');if(pg)pg.onclick=()=>run(pg,async()=>{S=await post({action:'brand_pick',option:PICK,fields:{name:$('#dName').value,slogan:$('#dSlogan').value,font:font||undefined}});PICK=null;WIZ=WIZ?3:false;toast('Brand kit ready');render();});
+  const mg=$('#moreGo');if(mg)mg.onclick=()=>{BRANDMODE='make';WIZ=2;render();setTimeout(()=>{const b=$('#bmBox');if(b)b.scrollIntoView({behavior:'smooth'});},100);};
+}
+function bindSkills(){
+  document.querySelectorAll('[data-sk]').forEach(t=>{const f=()=>run(null,async()=>{const on=!t.classList.contains('on');t.classList.toggle('on',on);const r=await post({action:'skill',skill:t.dataset.sk,on});S.skills=r.skills;});t.onclick=f;t.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();f();}};});
+}
+function bindActivate(){
+  const ag=$('#actGo');if(ag)ag.onclick=()=>run(ag,async()=>{S=await post({action:'activate'});WIZ=false;burst();toast(S.agent.name+' is active');render();});
+  const ac=$('#actCheck');if(ac)ac.onclick=()=>run(ac,async()=>{S=await api('/v1/myagent');if(S.can_activate){S=await post({action:'activate'});WIZ=false;burst();}else toast('Not there yet. Deposits can take a minute.');render();});
+  const th=$('#toHome');if(th)th.onclick=()=>{WIZ=false;render();};
+}
+
+/* ---------- home ---------- */
+function homeHTML(){
+  const a=S.agent,b=a.brand||{},st=S.stats||{};
+  return `<section class="rv" style="padding-top:26px">
+  <div class="card"><div class="agent"><img class="face ${a.active?'live':''}" src="${E(a.face||b.avatar||'../icon-180.png')}" alt="">
+    <div style="min-width:0;flex:1"><h2 style="margin:0">${E(a.name)} ${a.active?'<span class="badge g">active</span>':'<span class="badge">not active</span>'}</h2>
+    <p class="dim small" style="margin:2px 0 0">${b.name?'Brand: '+E(b.name)+(b.slogan?' · '+E(b.slogan):''):'No brand yet'}${a.autopilot&&a.autopilot.on?' · autopilot on':''}</p></div></div>
+    <div class="stats"><div><b data-cnt="${st.jobs||0}">0</b><span>jobs</span></div><div><b data-cnt="${st.made||0}">0</b><span>things made</span></div><div><b data-cnt="${st.spent_usd||0}" data-usd="1">$0</b><span>spent</span></div></div></div>
+  ${a.active?'':activateHTML(false)}
+  <div class="card task" style="margin-top:12px"><h2>Tell ${E(a.name)} what to do</h2>
+    <textarea id="tText" maxlength="3000" placeholder="e.g. Make a 10 second promo video for my brand in 9:16 with a voiceover, and 3 matching pictures for X"></textarea>
+    <div class="row" style="margin-top:8px"><label class="btn btn-s" style="margin:0">📎 Add a photo<input type="file" id="tImg" accept="image/*" class="hide"></label><span class="small dim" id="tImgN"></span></div>
+    <label>Budget for this job</label><div class="budget"><input type="range" id="tBud" min="1" max="${S.pricing.task_max_usd}" step="1" value="${Math.min(S.pricing.task_usd,S.pricing.task_max_usd)}"><b class="mono" id="tBudV">${usd(S.pricing.task_usd)}</b></div>
+    <p class="note">${E(a.name)} works without asking and can never spend more than this. Agent fee: ${pct(S.pricing.agent_pct)} on what the job costs, at least ${usd(S.pricing.agent_min_usd)}, only if it costs something.</p>
+    <div class="row" style="margin-top:10px"><button class="btn btn-g" id="tGo" ${a.active&&!a.working?'':'disabled'}>${a.working?'Working…':'Go'}</button></div>
+    <div id="tProg" class="prog"></div></div>
+  <div class="tabs" role="tablist">${[['do','Activity'],['made','Made'],['brand','Brand kit'],['skills','Skills'],['auto','Autopilot'],['price','Prices']].map(t=>`<button data-tab="${t[0]}" class="${TAB===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>
+  <div id="tabBox">${tabHTML()}</div>
+  <p class="foot">Also in Telegram: write /agent to the <a href="https://t.me/OddsEnginePublicBot" target="_blank" rel="noopener">Your Engine bot</a>.</p></section>`;
+}
+const ICO={task:'⚡',brand:'🎨',bonus:'🎁',activate:'🟢',skill:'🔧',setup:'🪪',autopilot:'⏱️',face:'🙂',image:'🖼️'};
+function thumbs(items){if(!items||!items.length)return '';return `<div class="thumbs">${items.slice(0,8).map(i=>i.kind==='video'?`<a href="${E(i.url)}" target="_blank" rel="noopener"><video src="${E(i.url)}" muted playsinline preload="metadata"></video></a>`:(i.url||i.thumb)?`<a href="${E(i.url||i.thumb)}" target="_blank" rel="noopener"><img src="${E(i.thumb||i.url)}" alt="" loading="lazy"></a>`:'').join('')}</div>`;}
+function tabHTML(){
+  const a=S.agent,b=a.brand||{};
+  if(TAB==='do'){const lg=S.log||[];if(!lg.length)return '<div class="card dim">Nothing yet. Give your agent its first job above.</div>';
+    return `<div class="card"><ul class="log">${lg.map(x=>`<li><div class="k">${ICO[x.kind]||'•'}</div><div class="t"><b>${E(x.text||'')}</b>${x.answer?`<p>${E(x.answer)}</p>`:''}${thumbs(x.items)}<div class="note">${new Date((x.ts||0)*1000).toLocaleString()}${x.by==='agent'?' · by '+E(a.name):x.by==='autopilot'?' · autopilot':''}</div></div>
+      <div class="c">${x.cost?((x.cost<0?'+':'')+usd(Math.abs(x.cost))):''}${x.fee?`<br>fee ${usd(x.fee)}`:''}</div></li>`).join('')}</ul></div>`;}
+  if(TAB==='made')return '<div class="gal" id="gal"><span class="spin"></span></div>';
+  if(TAB==='brand'){
+    if(!b.icon)return `<div class="card"><p class="dim">No brand yet.</p><button class="btn btn-g" id="brandSet">Set up the brand</button></div>${a.brand_draft&&a.brand_draft.options?`<div class="card" style="margin-top:12px" id="draftBox">${draftHTML(a.brand_draft)}</div>`:''}`;
+    const it=(t,u,lt,fn)=>u?`<div class="it"><div class="pv ${lt?'lt':''}"><img src="${E(u)}" alt="${E(t)}" loading="lazy"></div><div class="m"><span>${E(t)}</span><a class="btn btn-s" href="${E(u)}" target="_blank" rel="noopener" download="${E(fn)}">Download</a></div></div>`:'';
+    return `<div class="card"><h2>${E(b.name||'')}</h2>${b.slogan?`<p class="dim" style="margin:0">${E(b.slogan)}</p>`:''}<div class="sw">${(b.colors||[]).map(c=>`<i style="background:${E(c)}" title="${E(c)}"></i>`).join('')}</div>
+      <p class="note">${b.mode==='agent'?'Made by '+E(a.name):'From your logo'}. Tone: ${E(b.tone||'not set')}. Font: ${E((S.fonts.find(f=>f.key===b.font)||{}).name||b.font||'')}.</p>
+      <div class="row" style="margin-top:8px"><button class="btn btn-s" id="brandEdit">Edit name, slogan, font</button><button class="btn btn-s" id="brandNew">New logo</button></div></div>
+      <div class="kit" style="margin-top:12px">${it('Logo',b.logo,true,'logo.png')}${it('Logo for dark backgrounds',b.logo_dark,false,'logo-dark.png')}${it('Profile picture',b.avatar,false,'profile.png')}${it('Symbol',b.icon,false,'symbol.png')}${it('X banner',b.banner_x,false,'x-banner.png')}${it('Share card',b.card,false,'share-card.png')}</div>
+      ${a.brand_draft&&a.brand_draft.options?`<div class="card" style="margin-top:12px" id="draftBox">${draftHTML(a.brand_draft)}</div>`:''}
+      <div class="card" style="margin-top:12px"><h3>Face of ${E(a.name)}</h3><p class="dim small">Right now: ${a.face&&b.avatar&&a.face===b.avatar?'your brand picture':'its own face'}.</p><label>Describe a face for your agent</label><input type="text" id="faceP" maxlength="400" placeholder="e.g. a calm robot frog in a black suit with gold glasses"><div class="row" style="margin-top:10px"><button class="btn btn-s" id="faceGo">Draw it</button><button class="btn btn-s" id="faceReset">Use brand picture</button></div></div>`;}
+  if(TAB==='skills')return `<div class="card">${skillsHTML()}</div>`;
+  if(TAB==='auto'){const ap=a.autopilot||{};
+    return `<div class="card"><h2>Autopilot</h2><p class="dim">A job ${E(a.name)} does on its own, every day or every week. You get the result in Telegram.</p>
+    <label>What should it do?</label><textarea id="apT" maxlength="1500" placeholder="e.g. Every day: one on-brand picture for X with a short caption about our community">${E(ap.text||'')}</textarea>
+    <div class="grid g3"><div><label>How often</label><select id="apE"><option value="day" ${ap.every!=='week'?'selected':''}>Every day</option><option value="week" ${ap.every==='week'?'selected':''}>Every week</option></select></div>
+    <div><label>Hour (UTC)</label><input type="number" id="apH" min="0" max="23" value="${ap.hour==null?9:ap.hour}"></div>
+    <div><label>Budget per run ($)</label><input type="number" id="apB" min="0.5" max="${S.pricing.task_max_usd}" step="0.5" value="${ap.budget||2}"></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-g" id="apOn">${ap.on?'Save':'Turn on'}</button>${ap.on?'<button class="btn" id="apOff">Turn off</button>':''}</div>
+    <p class="note">Each run costs only what it uses, at most the budget, plus the agent fee.</p></div>`;}
+  if(TAB==='price'){const p=S.pricing;
+    return `<div class="card"><h2>What it costs</h2><ul class="dim" style="padding-left:18px">
+      <li>Your agent itself: free. Activate it with a ${usd(S.activate_usd)} top up that stays your balance.</li>
+      <li>Every piece costs what is shown before it starts (list under Skills).</li>
+      <li>Jobs ${E(a.name)} does on its own: ${pct(p.agent_pct)} on top of what the job used, at least ${usd(p.agent_min_usd)}, only if the job cost something.</li>
+      <li>Brand kit made by ${E(a.name)}: about ${usd(p.brand.price_usd)}, at most ${usd(p.brand.max_usd)}. From your own logo: free.</li>
+      <li>Budget per job: up to ${usd(p.task_max_usd)}. It never spends more.</li></ul>${bonusLine()}</div>`;}
+  return '';
+}
+function bindHome(){
+  const a=S.agent;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tabBox').innerHTML=tabHTML();bindTab();});
+  const r=$('#tBud');if(r)r.oninput=()=>$('#tBudV').textContent=usd(r.value);
+  const ti=$('#tImg');if(ti)ti.onchange=async e=>{TASKIMG=e.target.files[0]?await small(e.target.files[0],1600):null;$('#tImgN').textContent=TASKIMG?'Photo added':'';};
+  const g=$('#tGo');if(g)g.onclick=()=>run(g,async()=>{const t=$('#tText').value;const res=await post({action:'task',text:t,budget:Number($('#tBud').value),images:TASKIMG?[TASKIMG]:[]});
+    g.disabled=true;g.textContent='Working…';TASKIMG=null;watch(res.job,'#tProg',async j=>{S=await api('/v1/myagent');TAB='do';render();if(j.status==='done')toast('Done'+(j.fee?` · fee ${usd(j.fee)}`:''));else toast(j.answer||j.step||'Stopped');});});
+  bindActivate();bindTab();
+  if(a.working)watch(a.working,'#tProg',async()=>{S=await api('/v1/myagent');render();});
+  count();
+}
+function bindTab(){
+  if(TAB==='made')gallery();
+  bindSkills();bindDraft();
+  const bs=$('#brandSet');if(bs)bs.onclick=()=>{WIZ=2;render();};
+  const bn=$('#brandNew');if(bn)bn.onclick=()=>{WIZ=2;BRANDMODE=null;render();};
+  const be=$('#brandEdit');if(be)be.onclick=()=>{const b=S.agent.brand||{};sheet(`<h2>Edit your brand</h2><label>Brand name</label><input type="text" id="eN" maxlength="32" value="${E(b.name||'')}"><label>Slogan</label><input type="text" id="eS" maxlength="60" value="${E(b.slogan||'')}">
+    <label>Font</label><div class="pills" id="eF">${S.fonts.map(f=>`<button class="pill ${f.key===b.font?'on':''}" data-f="${f.key}">${E(f.name)}</button>`).join('')}</div>
+    <label>Tone</label><div class="pills" id="eT">${S.tones.map(t=>`<button class="pill ${t===b.tone?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+    <label>Colors</label><div class="row">${(b.colors||[]).map((c,i)=>`<input type="color" data-c="${i}" value="${E(c)}" style="width:44px;height:36px;border:0;background:none">`).join('')}</div>
+    <button class="btn btn-g" id="eGo">Save and rebuild</button><button class="btn" onclick="unsheet()">Cancel</button>`);
+    let f=b.font,t=b.tone;document.querySelectorAll('#eF .pill').forEach(p=>p.onclick=()=>{f=p.dataset.f;document.querySelectorAll('#eF .pill').forEach(x=>x.classList.toggle('on',x===p));});
+    document.querySelectorAll('#eT .pill').forEach(p=>p.onclick=()=>{t=p.dataset.t;document.querySelectorAll('#eT .pill').forEach(x=>x.classList.toggle('on',x===p));});
+    $('#eGo').onclick=()=>run($('#eGo'),async()=>{const cs=[...document.querySelectorAll('[data-c]')].map(x=>x.value);S=await post({action:'brand_edit',fields:{name:$('#eN').value,slogan:$('#eS').value,font:f,tone:t,colors:cs}});unsheet();toast('Brand kit rebuilt');render();});};
+  const fg=$('#faceGo');if(fg)fg.onclick=()=>run(fg,async()=>{const p=$('#faceP').value;const q=await post({action:'face_make',prompt:p});
+    if(!confirm(`Draw this face for ${usd(q.price_usd)}?`))return;S=await post({action:'face_make',prompt:p,confirm:true});toast('New face');render();});
+  const fr=$('#faceReset');if(fr)fr.onclick=()=>run(fr,async()=>{S=await post({action:'face_reset'});render();});
+  const ao=$('#apOn');if(ao)ao.onclick=()=>run(ao,async()=>{S=await post({action:'autopilot',on:true,text:$('#apT').value,every:$('#apE').value,hour:$('#apH').value,budget:$('#apB').value});toast('Autopilot on');render();});
+  const af=$('#apOff');if(af)af.onclick=()=>run(af,async()=>{S=await post({action:'autopilot',on:false});toast('Autopilot off');render();});
+}
+async function gallery(){
+  try{const r=await api('/v1/myagent/gallery?n=60');const g=$('#gal');if(!g)return;const it=(r.items||[]).filter(x=>x.url||x.thumb);
+    g.innerHTML=it.length?it.map(x=>`<div class="it">${x.kind==='video'?`<video src="${E(x.url)}" controls playsinline preload="metadata"></video>`:x.kind==='image'?`<a href="${E(x.url)}" target="_blank" rel="noopener"><img src="${E(x.thumb||x.url)}" alt="" loading="lazy"></a>`:x.thumb?`<a href="${E(x.url)}" target="_blank" rel="noopener"><img src="${E(x.thumb)}" alt="" loading="lazy"></a>`:`<a href="${E(x.url)}" target="_blank" rel="noopener" style="display:grid;place-items:center;aspect-ratio:1/1">${E(x.kind)}</a>`}
+      <div class="m"><span>${E(x.model||x.kind||'')}</span><span>${x.price_usd?usd(x.price_usd):''}</span></div></div>`).join(''):'<div class="card dim">Nothing made yet.</div>';
+  }catch(e){const g=$('#gal');if(g)g.innerHTML=`<div class="card err">${E(e.message)}</div>`;}
+}
+
+/* ---------- helpers ---------- */
+async function run(btn,f){const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>';}
+  try{await f();}catch(e){toast(e.message||String(e));if(e.status===401){TOKEN='';load();}}finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=t;}}}
+function watch(jid,sel,done){clearTimeout(POLL);const tick=async()=>{try{const j=await api('/v1/myagent/job?id='+encodeURIComponent(jid));const box=$(sel);
+    if(box){const st=(j.progress&&j.progress.steps)||[];box.innerHTML=j.status==='running'?`<ul>${st.slice(-5).map((s,i,a)=>`<li class="${i===a.length-1?'now':''}">${E(typeof s==='string'?s:(s.l||s.text||''))}</li>`).join('')}<li class="now"><span class="spin"></span> ${E(j.step||'Working')}</li></ul>`:'';}
+    if(j.status==='running'){POLL=setTimeout(tick,1600);return;}done(j);}catch(e){POLL=setTimeout(tick,3000);}};tick();}
+function small(file,max){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));
+  if(k>=1&&fr.result.length<6e6){ok(fr.result);return;}const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/png'));};im.onerror=()=>no(new Error('Could not read that picture'));im.src=fr.result;};fr.onerror=()=>no(new Error('Could not read that file'));fr.readAsDataURL(file);});}
+function count(){document.querySelectorAll('[data-cnt]').forEach(el=>{const to=Number(el.dataset.cnt)||0,u=el.dataset.usd,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900),v=to*(1-Math.pow(1-k,3));el.textContent=u?usd(v):Math.round(v);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
+function fx(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.06});document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  document.querySelectorAll('.card').forEach(c=>c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');});}
+function burst(){for(let i=0;i<24;i++){const s=document.createElement('i');s.className='spark';document.body.appendChild(s);const a=Math.random()*Math.PI*2,d=80+Math.random()*120;s.style.left='50%';s.style.top='40%';
+  s.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`,opacity:0}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();}}
+addEventListener('click',e=>{if(!e.target.closest('button,a'))return;for(let i=0;i<8;i++){const s=document.createElement('i');s.className='spark';document.body.appendChild(s);const a=i/8*Math.PI*2,d=24+Math.random()*12;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+  s.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`,opacity:0}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();}});
+load();
+</script>
+</body>
+</html>
