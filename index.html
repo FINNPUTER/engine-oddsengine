@@ -1284,6 +1284,9 @@ html.pwa footer.wrap{display:none}
 .ag-chars{display:flex;gap:10px;flex-wrap:wrap}.ag-chars div{display:flex;align-items:center;gap:8px;font-size:13px}
 .ag-chars img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#111}
 .ag-tbl{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}.ag-tbl td,.ag-tbl th{padding:6px 4px;border-top:1px solid var(--line,rgba(255,255,255,.08));text-align:left}
+.ag-f{display:grid;gap:10px;margin-top:10px}.ag-f label{display:grid;gap:4px;font-size:13px;opacity:.9}
+.ag-f input,.ag-f textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.15));background:rgba(0,0,0,.25);color:inherit;font:inherit}
+.ag-f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.ag-f2{grid-template-columns:1fr}}
 /* 2.82.178: Torch codes */.ck-t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .ck-t div{position:relative;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
 .ck-t div.on{border-color:#22f08a;background:rgba(34,240,138,.08);box-shadow:0 0 30px rgba(34,240,138,.12)}
@@ -3091,16 +3094,53 @@ function agSeries(x){
   <div class="ag-row"><button class="btn btn-sm" data-ag="series:preview">Make 3 clips</button>${x.active?`<button class="btn btn-sm ghost" data-ag="series:stop">Stop daily clips</button>`:`<button class="btn btn-sm ghost" data-ag="series:start">Start daily clips</button>`}${x.instagram?'':`<button class="btn btn-sm ghost" data-ag="series:connect_instagram">Connect Instagram</button>`}</div>
   ${clips?`<div class="ag-grid">${clips}</div>`:'<p style="opacity:.7">No clips yet. Tap "Make 3 clips" to see your agents at work.</p>'}</div>`;}
 function agShop(x){
-  const ds=(x.designs||[]).map(p=>`<div class="ag-it">${p.mock_white?`<img src="${E(p.mock_white)}" alt="" loading="lazy">`:''}<b>${p.nr?'#'+p.nr+' ':''}${E(p.title)}</b><small>${E(agSt[p.status]||p.status||'')} · ${usd(p.price)}${p.sold?' · sold '+E(p.sold):''}</small>
+  const KN={text:'text design',image:'picture design',upload:'your upload'};
+  const ds=(x.designs||[]).map(p=>`<div class="ag-it">${p.mock_white?`<img src="${E(p.mock_white)}" alt="" loading="lazy">`:''}<b>${p.nr?'#'+p.nr+' ':''}${E(p.title)}</b><small>${E(agSt[p.status]||p.status||'')} · ${E(KN[p.kind]||'design')}${p.sold?' · sold '+E(p.sold):''}</small><small style="display:block;opacity:.75">${E((p.types||['T-shirt']).join(', '))}</small>
     <div class="ag-row">${p.status==='review'?`<button class="btn btn-sm" data-ag="shop:approve:${p.nr}">Put in shop</button><button class="btn btn-sm ghost" data-ag="shop:skip:${p.nr}">Skip</button>`:''}</div></div>`).join('');
   const os=(x.orders||[]).map(o=>`<tr><td>${o.ts?new Date(o.ts*1000).toLocaleDateString():''}${o.mode==='test'?' (test)':''}</td><td>${E((o.items||[]).map(i=>i.qty+'× '+i.title).join(', '))}</td><td>${usd(o.total)}</td><td>${E(o.status||'')}</td></tr>`).join('');
   const st=x.status||{};const busy=st.step&&!['idle','done','error'].includes(st.step);
   return `<div class="ag-card"><div class="ag-h"><h3>👕 ${E(x.name||'My shop')}</h3><span class="ag-pill ${x.mode==='live'?'on':''}">${busy?'agents working: '+E(st.step):(x.mode==='live'?'selling':'showcase, not selling yet')}</span></div>
   <div class="ag-row"><a class="btn btn-sm" href="${E(x.link)}" target="_blank" rel="noopener">Open my shop</a><span class="ag-pill ${x.printful?'on':''}">Printful: ${x.printful?'connected':'not connected'}</span><span class="ag-pill ${x.payments?'on':''}">Payments: ${x.payments?'connected':'not connected'}</span></div>
   <div class="ag-k"><div><b>${E(x.live_count||0)}</b><span>designs in the shop</span></div><div><b>${E(x.orders_count||0)}</b><span>orders</span></div><div><b>${usd(x.revenue)}</b><span>sales</span></div></div>
-  <div class="ag-row"><button class="btn btn-sm" data-ag="shop:designs">Make 4 designs</button>${x.printful?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_printful">Connect Printful</button>`}${x.payments?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_payments">Connect payments</button>`}${x.mode==='live'?`<button class="btn btn-sm ghost" data-ag="shop:close">Stop selling</button>`:`<button class="btn btn-sm ghost" data-ag="shop:open">Start selling</button>`}</div>
+  <div class="ag-row"><button class="btn btn-sm" data-ag="shop:designs:0:mix">Make 4 designs</button><button class="btn btn-sm ghost" data-ag="shop:designs:0:image">4 picture designs</button><button class="btn btn-sm ghost" data-ag="shop:designs:0:text">4 text designs</button><button class="btn btn-sm ghost" data-agup="1">Upload my logo or artwork</button>${x.printful?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_printful">Connect Printful</button>`}${x.payments?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_payments">Connect payments</button>`}${x.mode==='live'?`<button class="btn btn-sm ghost" data-ag="shop:close">Stop selling</button>`:`<button class="btn btn-sm ghost" data-ag="shop:open">Start selling</button>`}</div>
+  <div class="ag-f" data-form="shopfile" hidden><p style="opacity:.8;margin:0">Your logo or artwork goes on every product in every color. Best a PNG with transparent background, at least 1500 pixels wide. A plain background is removed for you, a black logo turns white on dark fabric.</p>
+  <input type="file" name="file" accept="image/png,image/jpeg,image/webp"><div class="ag-f2"><label>Title<input name="title" maxlength="60" placeholder="e.g. Club Logo"></label><label>Line under it (optional)<input name="text" maxlength="40" placeholder="e.g. EST. 2026"></label></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="rights" style="width:auto"> This is my own artwork or logo, or I have the rights to sell it. No brands, characters or famous people.</label>
+  <div class="ag-row"><button class="btn btn-sm" data-agform="shopfile">Upload</button></div></div>
   ${ds?`<div class="ag-grid">${ds}</div>`:'<p style="opacity:.7">No designs yet.</p>'}
-  ${os?`<h4 style="margin:16px 0 0">Orders</h4><table class="ag-tbl"><tr><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr>${os}</table>`:''}</div>`;}
+  ${os?`<h4 style="margin:16px 0 0">Orders</h4><table class="ag-tbl"><tr><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr>${os}</table>`:''}</div>`+agLegal(x);}
+
+function agNewShop(){return `<div class="ag-card"><h3 style="margin-top:0">👕 Build your merch shop</h3><p style="opacity:.8">Say what you want to sell and for whom. T-shirts, hoodies and sweatshirts in four colors. Two agents make text and picture designs, or you upload your own logo. You pick what goes in. Printing and shipping run through Printful, payments straight to you.</p>
+  <div class="ag-f" data-form="shop"><label>Shop name<input name="name" maxlength="40" placeholder="e.g. Gym Rats Club"></label>
+  <label>What should it sell? Who is it for, what kind of humor?<textarea name="idea" rows="3" maxlength="600" placeholder="e.g. Funny shirts for gym people: rest days, protein, leg day excuses. Self ironic, never mean."></textarea></label>
+  <div class="ag-f2"><label>One line under the name (optional)<input name="tagline" maxlength="120"></label><label>Main color<input name="accent" type="color" value="#22f08a" style="height:44px;padding:4px"></label></div>
+  <p style="opacity:.7;font-size:13px;margin:0">Your shop runs on its own page with us, no domain or website needed. You are the seller: the legal pages are standard templates with your details, not legal advice.</p>
+  <div class="ag-row"><button class="btn" data-agform="shop">Build my shop</button></div></div></div>`;}
+function agNewChannel(){return `<div class="ag-card"><h3 style="margin-top:0">🎬 Start your agent channel</h3><p style="opacity:.8">Two characters, their own faces and voices, short videos about your topic. You approve every clip.</p>
+  <div class="ag-f" data-form="series"><label>Channel name<input name="name" maxlength="60" placeholder="e.g. Crypto Safety Daily"></label>
+  <label>What is it about?<textarea name="topic" rows="3" maxlength="600" placeholder="e.g. One quick tip a day so normal people don't get scammed in crypto."></textarea></label>
+  <div class="ag-f2"><label>Character 1: name<input name="c1name" placeholder="Max"></label><label>Character 1: who are they?<input name="c1role" placeholder="the curious beginner"></label>
+  <label>Character 2: name<input name="c2name" placeholder="Mia"></label><label>Character 2: who are they?<input name="c2role" placeholder="the expert, dry humor"></label></div>
+  <p style="opacity:.7;font-size:13px;margin:0">Want them to look like you or your mascot? Send a photo to Your Engine in Telegram after this.</p>
+  <div class="ag-row"><button class="btn" data-agform="series">Start my channel</button></div></div></div>`;}
+function agLegal(x){const l=x.legal||{};return `<details class="ag-card"><summary style="cursor:pointer"><b>Seller details, products and prices</b> <small style="opacity:.7">(needed before you can sell)</small></summary>
+  <div class="ag-f" data-form="shopup"><div class="ag-f2"><label>Company or full name<input name="company" value="${E(l.company||'')}"></label><label>Email for customers<input name="email" value="${E(l.email||'')}"></label>
+  <label>Address<input name="address" value="${E(l.address||'')}"></label><label>Country<input name="country" value="${E(l.country||'')}"></label>
+  <label>VAT ID (optional)<input name="vat" value="${E(l.vat||'')}"></label>${(x.catalog||[{key:'tee',name:'T-shirt',on:true,price:x.price||29}]).map(c=>`<label><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="on_${c.key}" ${c.on?'checked':''} style="width:auto"> Sell ${E(c.name)}s, price in $</span><input name="pr_${c.key}" type="number" min="15" max="150" step="1" value="${E(c.price)}"></label>`).join('')}
+  <label>Shipping in $<input name="shipping" type="number" min="0" max="30" step="0.01" value="${E(x.shipping||5.99)}"></label></div>
+  <p style="opacity:.75;font-size:13px;margin:4px 0 0">The shop pages for imprint, terms, returns, shipping and privacy are standard templates filled with your details. They are not legal advice. You are the seller and responsible for your shop, so have them checked by a lawyer for your country before you sell.</p>
+  <div class="ag-row"><button class="btn btn-sm" data-agform="shopup">Save</button></div></div></details>`;}
+async function agForm(kind){const f=document.querySelector(`[data-form="${kind}"]`);if(!f)return;const v={};f.querySelectorAll('input,textarea').forEach(i=>v[i.name]=i.type==='checkbox'?i.checked:(i.type==='file'?i.files[0]:i.value.trim()));
+  if(kind==='shopfile'){if(!v.file){toast('Pick a picture first');return;}if(!v.rights){toast('Please confirm the rights first');return;}if(v.file.size>25e6){toast('Max 25 MB');return;}
+    const img=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(v.file);});toast('Checking your picture…');
+    try{const r=await api('/v1/engine/agents',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify({tool:'shop',action:'upload',image:img,title:v.title,text:v.text,rights:true})});if(r&&r.error){toast(r.error);return;}toast('Uploaded'+((r.notes||[]).length?': '+r.notes.join(', '):'')+'. Mockups come in a few minutes.');}catch(e){toast(e.message);return;}
+    AG.d=null;await agLoad();if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}return;}
+  let b;if(kind==='shop'){if(v.idea.length<10){toast('Tell a bit more about what the shop should sell');return;}b={tool:'shop',action:'create',name:v.name||'My shop',idea:v.idea,tagline:v.tagline,colors:{accent:v.accent}};}
+  else if(kind==='series'){if(v.topic.length<8){toast('Tell a bit more about the topic');return;}b={tool:'series',action:'create',name:v.name||'My channel',topic:v.topic,char1:{name:v.c1name,role:v.c1role},char2:{name:v.c2name,role:v.c2role}};}
+  else{const ks=['tee','hoodie','sweat'].filter(k=>('pr_'+k) in v);const on=ks.filter(k=>v['on_'+k]);if(ks.length&&!on.length){toast('Keep at least one product on');return;}const pr={};ks.forEach(k=>{if(v['pr_'+k])pr[k]=+v['pr_'+k];});
+    b={tool:'shop',action:'update',legal:{company:v.company,email:v.email,address:v.address,country:v.country,vat:v.vat},products:on.length?on:undefined,prices:pr,shipping:v.shipping?+v.shipping:null};}
+  try{const r=await api('/v1/engine/agents',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(b)});if(r&&r.error){toast(r.error);return;}toast(kind==='shopup'?'Saved':'Done. Your agents are ready.');}catch(e){toast(e.message);return;}
+  AG.d=null;await agLoad();if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}}
 function agView(){
   const head=`${hubSeg()}<section class="mhero"><span class="eyebrow rv"><b>●</b> Your agents</span><h1 class="rv d1">Your agents, <em>at work.</em></h1>
     <p class="lead rv d2">Two agents work as a team for you. One creates, the other one checks. Nothing goes out before you say so. Everything they did and everything they cost is right here.</p></section>`;
@@ -3109,19 +3149,21 @@ function agView(){
   if(AG.err)return head+`<div class="ag-card"><p>Could not load: ${E(AG.err)}</p></div>`;
   const d=AG.d||{};const ser=d.series||[];
   const k=`<div class="ag-k"><div><b>${usd(d.spent_today)}</b><span>spent today</span></div><div><b>${usd(d.spent_total)}</b><span>spent in total</span></div><div><b>${d.instagram?'@'+E(d.instagram.username):'none'}</b><span>Instagram</span></div></div>`;
-  const empty=!ser.length&&!d.shop?`<div class="ag-card"><h3 style="margin-top:0">Start in one message</h3><p>Tell Your Engine what your channel or your shop should be about. Your agents take it from there.</p><div class="ag-row"><a class="btn" href="${agBot()}" target="_blank" rel="noopener">Open Your Engine in Telegram</a></div></div>`:'';
-  const add=`<div class="ag-row">${!ser.length&&d.series_on?`<a class="btn btn-sm ghost" href="${agBot()}" target="_blank" rel="noopener">Start an agent channel</a>`:''}${!d.shop&&d.merch_on?`<a class="btn btn-sm ghost" href="${agBot()}" target="_blank" rel="noopener">Build a shirt shop</a>`:''}</div>`;
+  const empty='';
+  const add=(!ser.length&&d.series_on?agNewChannel():'')+(!d.shop&&d.merch_on?agNewShop():'')+(!d.series_on&&!d.merch_on?`<div class="ag-card"><p>Agents are not open for your wallet yet.</p></div>`:'');
   return head+k+empty+ser.map(agSeries).join('')+(d.shop?agShop(d.shop):'')+add;}
-async function agDo(tool,action,nr,confirm){
-  const b={tool,action};if(nr){if(tool==='series')b.clip=+nr;else b.design=+nr;}if(action==='designs')b.count=4;if(confirm)b.confirm=true;
+async function agDo(tool,action,nr,confirm,kind){
+  const b={tool,action};if(nr&&+nr){if(tool==='series')b.clip=+nr;else b.design=+nr;}if(action==='designs'){b.count=4;if(kind)b.kind=kind;}if(confirm)b.confirm=true;
   try{const r=await api('/v1/engine/agents',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(b)});
     if(r&&r.error){toast(r.error);return;}
     if(r&&r.link){window.open(r.link,'_blank','noopener');return;}
-    if(r&&r.how_to_answer&&!confirm){const price=r.price_usd!=null?usd(r.price_usd):(r.max_week_usd!=null?'max '+usd(r.max_week_usd)+' a week':'');if(confirm!==false&&window.confirm((action==='start'?'Start daily clips':'Start now')+(price?' ('+price+')':'')+'?'))return agDo(tool,action,nr,true);return;}
+    if(r&&r.how_to_answer&&!confirm){const price=r.price_usd!=null?usd(r.price_usd):(r.max_week_usd!=null?'max '+usd(r.max_week_usd)+' a week':'');const q=action==='open'?'You are the seller of this shop. The legal pages are standard templates, not legal advice: have them checked for your country. Start selling now?':(action==='start'?'Start daily clips':'Start now')+(price?' ('+price+')':'')+'?';if(window.confirm(q))return agDo(tool,action,nr,true,kind);return;}
     toast('Done');}catch(e){toast(e.message);}
   AG.d=null;await agLoad();if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}}
 function agBind(){const want=connected()?ME.address:null;if(want&&(!AG.d||AG.who!==want)&&!AG.busy){agLoad().then(()=>{if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}});return;}
-  document.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{const [t,a,n]=b.dataset.ag.split(':');b.disabled=true;agDo(t,a,n).finally(()=>{b.disabled=false;});});}
+  document.querySelectorAll('[data-agform]').forEach(b=>b.onclick=()=>{b.disabled=true;agForm(b.dataset.agform).finally(()=>{b.disabled=false;});});
+  document.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{const [t,a,n,k]=b.dataset.ag.split(':');b.disabled=true;agDo(t,a,n,false,k).finally(()=>{b.disabled=false;});});
+  document.querySelectorAll('[data-agup]').forEach(b=>b.onclick=()=>{const f=document.querySelector('[data-form="shopfile"]');if(f){f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:'smooth',block:'center'});}});}
 /* ---------- 2.82.178: Torch codes, only for big $ODDS holders ---------- */
 let CK={on:false,d:null,who:null,busy:false};
 async function ckLoad(){CK.busy=true;try{CK.d=await api('/v1/torch-codes');CK.who=connected()?ME.address:null;}catch(e){}CK.busy=false;}
