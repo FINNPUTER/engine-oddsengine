@@ -1267,6 +1267,23 @@ html.pwa footer.wrap{display:none}
 .cl-c b{font-size:14px}.cl-c span{font-size:12px;color:var(--mut,#9fb2a7)}.cl-c .btn{align-self:flex-start}
 .cl-tg{aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px;color:var(--mut,#9fb2a7);text-align:center;padding:10px}
 @media(max-width:760px){.cl-ns{grid-template-columns:1fr}.cl-grid{grid-template-columns:1fr 1fr;gap:8px}.cl-buy{flex-direction:column;align-items:stretch}.cl-buy .btn{width:100%}}
+
+/* 2.82.225: Agents cockpit */
+.ag-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 18px}
+.ag-k div{border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.ag-k b{display:block;font-size:24px}.ag-k span{font-size:13px;opacity:.7}
+.ag-card{border:1px solid var(--line,rgba(255,255,255,.1));border-radius:18px;padding:18px;background:rgba(255,255,255,.02);margin-bottom:18px}
+.ag-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ag-h h3{margin:0;font-size:20px}.ag-pill{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line,rgba(255,255,255,.15))}
+.ag-pill.on{background:rgba(34,240,138,.15);border-color:#22f08a;color:#22f08a}
+.ag-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
+.ag-it{border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:8px;font-size:13px}
+.ag-it video,.ag-it img{width:100%;border-radius:10px;background:#000;display:block}
+.ag-it b{display:block;margin:6px 0 2px;font-size:14px}.ag-it .ag-row{margin:6px 0 0}
+.ag-chars{display:flex;gap:10px;flex-wrap:wrap}.ag-chars div{display:flex;align-items:center;gap:8px;font-size:13px}
+.ag-chars img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#111}
+.ag-tbl{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}.ag-tbl td,.ag-tbl th{padding:6px 4px;border-top:1px solid var(--line,rgba(255,255,255,.08));text-align:left}
 /* 2.82.178: Torch codes */.ck-t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .ck-t div{position:relative;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
 .ck-t div.on{border-color:#22f08a;background:rgba(34,240,138,.08);box-shadow:0 0 30px rgba(34,240,138,.12)}
@@ -1400,6 +1417,7 @@ textarea.inp{resize:vertical;font-family:inherit}
     <button role="tab" data-tab="gpu">GPU</button>
     <button role="tab" data-tab="clips">Clips</button>
     <button role="tab" data-tab="codes">Codes</button>
+    <button role="tab" data-tab="agents">Agents</button>
     <button role="tab" data-tab="ai">Account</button>
     <button role="tab" data-tab="analytics">Analytics</button>
     <a class="gta-tab" href="/gta/" id="gtaTab" style="display:none">GTA VI</a>
@@ -2254,7 +2272,7 @@ if(location.hash==='#analytics')TAB='analytics';
 if(location.hash==='#image')TAB='image';
 if(location.hash==='#voice')TAB='voice';
 if(location.hash==='#gallery')TAB='gallery';
-if(location.hash==='#codes')TAB='codes';
+if(location.hash==='#codes')TAB='codes';if(location.hash==='#agents')TAB='agents';
 if(location.hash==='#kit'||location.hash==='#launchkit'||location.hash==='#stickers')TAB='kit';
 if(location.hash==='#motion')TAB='motion';
 if(location.hash==='#clips'||location.hash==='#clipping')TAB='clips';
@@ -2318,7 +2336,7 @@ function introMaybe(){
 }
 
 /* ---------- tabs that exist for the public ---------- */
-function tabOpen(t){if(t==='motion')return !!(MOT.ok||DEMO||PREVIEW);if(t==='kit')return !!(LK.ok||ST.ok||DEMO||PREVIEW);if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
+function tabOpen(t){if(t==='motion')return !!(MOT.ok||DEMO||PREVIEW);if(t==='kit')return !!(LK.ok||ST.ok||DEMO||PREVIEW);if(t==='clips')return !!(CL.on||PREVIEW);if(t==='codes')return !!(CK.on||PREVIEW);if(t==='agents')return !!(AG.on||PREVIEW);if(t==='studio')return STUDIO.some(x=>tabOpen(x));if(t==='engine')return !!FEAT.engine||DEMO;if(t==='video')return !!(VID.ok||DEMO||PREVIEW);if(t==='analytics')return true;if(t==='3d')return !!(TD.ok||DEMO||PREVIEW);if(t==='gpu')return !!(GP.ok||DEMO||PREVIEW);if(t==='image'||t==='voice')return !!(MD.ok||DEMO||PREVIEW);if(t==='gallery')return !!(MD.ok||TD.ok||VID.ok||DEMO||PREVIEW);if(DEMO||PREVIEW)return true;return FEAT.ai;}
 function soon(){
   return `<section class="soon">${face('idle')}
   <span class="eyebrow rv d1"><b>●</b> OddsEngine AI</span>
@@ -2341,7 +2359,7 @@ function render(){
   document.body.classList.toggle('aimode',open&&AI_TABS.includes(TAB));
   if(!chat){CH.drawer=false;document.body.classList.remove('cdr');}
   const keep=chat&&$('#cIn')?$('#cIn').value:null;
-  $('#view').innerHTML=open?(TAB==='ai'?accountView():TAB==='models'?modelsView():TAB==='video'?videoView():TAB==='3d'?tdView():TAB==='gpu'?gpView():TAB==='image'?imgView():TAB==='voice'?vcView():TAB==='gallery'?galView():TAB==='analytics'?anView():TAB==='codes'?ckView():TAB==='clips'?clView():TAB==='kit'?lkView():TAB==='motion'?mtView():TAB==='chat'?chatView():engineView()):soon();
+  $('#view').innerHTML=open?(TAB==='ai'?accountView():TAB==='models'?modelsView():TAB==='video'?videoView():TAB==='3d'?tdView():TAB==='gpu'?gpView():TAB==='image'?imgView():TAB==='voice'?vcView():TAB==='gallery'?galView():TAB==='analytics'?anView():TAB==='codes'?ckView():TAB==='agents'?agView():TAB==='clips'?clView():TAB==='kit'?lkView():TAB==='motion'?mtView():TAB==='chat'?chatView():engineView()):soon();
   if(open&&AI_TABS.includes(TAB)){bgInit();bgShow(true);introMaybe();}else bgShow(false);
   if(open&&TAB==='models'){renderModels();cmpBar();countUp();}
   if(open&&TAB==='ai'&&QUOTE)quoteTick();
@@ -2351,6 +2369,7 @@ function render(){
   if(open&&TAB==='gallery')galBind();
   if(open&&TAB==='analytics')anBind();
   if(open&&TAB==='codes')ckBind();
+  if(open&&TAB==='agents')agBind();
   if(open&&TAB==='clips')clBind();
   if(open&&TAB==='kit')lkBind();
   if(open&&TAB==='motion')mtBind();
@@ -2412,7 +2431,7 @@ function vdJob(j){const st=j.status;const head=`<div class="h"><b>${E(j.model||'
   if(st==='rendering')return `<div class="vd-j">${head}<div class="vd-wait"><i class="vd-spin"></i>Rendering, usually 1 to 5 minutes</div>${pr}</div>`;
   return `<div class="vd-j">${head}<p class="note">That one did not work${j.reason?': '+E(j.reason):''}. Nothing was charged.</p>${pr}</div>`;}
 function vdJobsHtml(){return VID.jobs.length?VID.jobs.map(vdJob).join(''):'<p class="note">Your videos show up here. They also arrive in Telegram when you ask Your Engine in the chat.</p>';}
-function hubSeg(){const t=[['models','Models'],['chat','Chat'],['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gpu','GPU'],['clips','Clipping'],['kit','Launch Kit'],['motion','Motion'],['gallery','Gallery'],['codes','Codes']].filter(([k])=>tabOpen(k));if(t.length<2)return stSeg();
+function hubSeg(){const t=[['models','Models'],['chat','Chat'],['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gpu','GPU'],['clips','Clipping'],['kit','Launch Kit'],['motion','Motion'],['gallery','Gallery'],['codes','Codes'],['agents','Agents']].filter(([k])=>tabOpen(k));if(t.length<2)return stSeg();
   return `<nav class="hubseg" aria-label="AI">${t.map(([k,l])=>`<button data-go="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</nav>${stSeg()}`;}
 function stSeg(){if(!STUDIO.includes(TAB))return '';const t=[['image','Image'],['video','Video'],['voice','Voice'],['3d','3D'],['gallery','Gallery']].filter(([k])=>tabOpen(k));if(t.length<2)return '';
   return `<nav class="stseg" aria-label="Studio">${t.map(([k,l])=>`<button data-go="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</nav>`;}
@@ -3054,6 +3073,55 @@ function gpLeft(r){const s=Math.max(0,Math.round((r.end*1000-Date.now())/60000))
 function gpRental(r){const run=r.status==='starting'||r.status==='running';
   return `<div class="vd-j"><div class="h"><b>${E(r.gpu)} · ${E(r.setup_name||'')}</b><span>${usd(r.price_usd)}</span></div>${run?`<div class="vd-row">${r.status==='starting'?`<span class="btn btn-sm" style="opacity:.75;cursor:default"><i class="vd-spin"></i>Getting ready</span>`:`<a class="btn btn-sm btn-g" href="${E(r.url)}" target="_blank" rel="noopener">Open</a>`}${r.password?`<span class="note">Password: <code>${E(r.password)}</code></span>`:''}<span class="note">${r.status==='starting'?'Loading the machine and the model, usually 3 to 8 minutes. The Open button and a Telegram message come when it is ready · ':''}${gpLeft(r)} left</span><button class="btn btn-sm" data-gact="stop" data-gid="${E(r.id)}">Stop and get the rest back</button></div><p class="note">The machine is deleted at the end. Download what you want to keep.</p>`:`<p class="note">${r.status==='stopped'?'Stopped'+(r.refund_usd?', '+usd(r.refund_usd)+' back on your balance':''):'Ended and deleted'}.</p>`}</div>`;}
 
+
+/* ---------- 2.82.225: Agents cockpit (agent channel, shirt shop, Instagram, spend) ---------- */
+let AG={on:false,d:null,who:null,busy:false,err:null};
+async function agLoad(rerender){if(!connected()||AG.busy)return;AG.busy=true;AG.err=null;try{AG.d=await api('/v1/engine/agents');AG.who=ME.address;if(AG.d&&(AG.d.series_on||AG.d.merch_on)&&!AG.on){AG.on=true;if(rerender)try{render();}catch(e){}}}catch(e){AG.err=e.message;}AG.busy=false;}
+const agSt={review:'waiting for you',approved:'approved',posted:'posted',skipped:'skipped',live:'in the shop',off:'off'};
+function agBot(t){return 'https://t.me/'+(typeof YE_BOT!=='undefined'&&YE_BOT?YE_BOT:'OddsEnginePublicBot')+'?start=m_agents';}
+function agSeries(x){
+  const c=x.counts||{};
+  const chars=(x.chars||[]).map(h=>`<div>${h.image?`<img src="${E(h.image)}" alt="">`:''}<span><b>${E(h.name)}</b><br><small>${E(h.role||'')}</small></span></div>`).join('');
+  const clips=(x.clips||[]).map(k=>`<div class="ag-it">${k.video?`<video src="${E(k.video)}" controls preload="none" playsinline></video>`:''}<b>${k.nr?'#'+k.nr+' ':''}${E(k.title||'Clip')}</b><small>${E(agSt[k.status]||k.status||'')}${k.seconds?' · '+E(k.seconds)+' s':''}</small>${k.ig&&String(k.ig).indexOf('http')===0?` · <a href="${E(k.ig)}" target="_blank" rel="noopener">Instagram</a>`:''}
+    <div class="ag-row">${k.status==='review'?`<button class="btn btn-sm" data-ag="series:post:${k.nr}">Post</button><button class="btn btn-sm ghost" data-ag="series:skip:${k.nr}">Skip</button>`:''}${k.video?`<a class="btn btn-sm ghost" href="${E(k.video)}" download>Download</a>`:''}</div></div>`).join('');
+  return `<div class="ag-card"><div class="ag-h"><h3>🎬 ${E(x.name||'Agent channel')}</h3><span class="ag-pill ${x.active?'on':''}">${x.running?'working: '+E(x.step||''):(x.active?'daily: on':'daily: off')}</span></div>
+  <p style="opacity:.8;margin:0 0 10px">${E(x.topic||'')}</p><div class="ag-chars">${chars}</div>
+  <div class="ag-k" style="margin-top:14px"><div><b>${usd(x.spent_today)}</b><span>spent today${x.budget_day?' of '+usd(x.budget_day):''}</span></div><div><b>${usd(x.spent_total)}</b><span>spent in total</span></div><div><b>${(c.review||0)}</b><span>clips waiting for you</span></div><div><b>${(c.posted||0)}</b><span>posted</span></div></div>
+  <div class="ag-row"><span class="ag-pill ${x.instagram?'on':''}">Instagram: ${x.instagram?E(x.instagram):'not connected'}</span><span class="ag-pill ${x.channel?'on':''}">Telegram: ${x.channel?E(x.channel):'not connected'}</span>${x.price_per_clip?`<span class="ag-pill">about ${usd(x.price_per_clip)} per clip</span>`:''}</div>
+  <div class="ag-row"><button class="btn btn-sm" data-ag="series:preview">Make 3 clips</button>${x.active?`<button class="btn btn-sm ghost" data-ag="series:stop">Stop daily clips</button>`:`<button class="btn btn-sm ghost" data-ag="series:start">Start daily clips</button>`}${x.instagram?'':`<button class="btn btn-sm ghost" data-ag="series:connect_instagram">Connect Instagram</button>`}</div>
+  ${clips?`<div class="ag-grid">${clips}</div>`:'<p style="opacity:.7">No clips yet. Tap "Make 3 clips" to see your agents at work.</p>'}</div>`;}
+function agShop(x){
+  const ds=(x.designs||[]).map(p=>`<div class="ag-it">${p.mock_white?`<img src="${E(p.mock_white)}" alt="" loading="lazy">`:''}<b>${p.nr?'#'+p.nr+' ':''}${E(p.title)}</b><small>${E(agSt[p.status]||p.status||'')} · ${usd(p.price)}${p.sold?' · sold '+E(p.sold):''}</small>
+    <div class="ag-row">${p.status==='review'?`<button class="btn btn-sm" data-ag="shop:approve:${p.nr}">Put in shop</button><button class="btn btn-sm ghost" data-ag="shop:skip:${p.nr}">Skip</button>`:''}</div></div>`).join('');
+  const os=(x.orders||[]).map(o=>`<tr><td>${o.ts?new Date(o.ts*1000).toLocaleDateString():''}${o.mode==='test'?' (test)':''}</td><td>${E((o.items||[]).map(i=>i.qty+'× '+i.title).join(', '))}</td><td>${usd(o.total)}</td><td>${E(o.status||'')}</td></tr>`).join('');
+  const st=x.status||{};const busy=st.step&&!['idle','done','error'].includes(st.step);
+  return `<div class="ag-card"><div class="ag-h"><h3>👕 ${E(x.name||'My shop')}</h3><span class="ag-pill ${x.mode==='live'?'on':''}">${busy?'agents working: '+E(st.step):(x.mode==='live'?'selling':'showcase, not selling yet')}</span></div>
+  <div class="ag-row"><a class="btn btn-sm" href="${E(x.link)}" target="_blank" rel="noopener">Open my shop</a><span class="ag-pill ${x.printful?'on':''}">Printful: ${x.printful?'connected':'not connected'}</span><span class="ag-pill ${x.payments?'on':''}">Payments: ${x.payments?'connected':'not connected'}</span></div>
+  <div class="ag-k"><div><b>${E(x.live_count||0)}</b><span>designs in the shop</span></div><div><b>${E(x.orders_count||0)}</b><span>orders</span></div><div><b>${usd(x.revenue)}</b><span>sales</span></div></div>
+  <div class="ag-row"><button class="btn btn-sm" data-ag="shop:designs">Make 4 designs</button>${x.printful?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_printful">Connect Printful</button>`}${x.payments?'':`<button class="btn btn-sm ghost" data-ag="shop:connect_payments">Connect payments</button>`}${x.mode==='live'?`<button class="btn btn-sm ghost" data-ag="shop:close">Stop selling</button>`:`<button class="btn btn-sm ghost" data-ag="shop:open">Start selling</button>`}</div>
+  ${ds?`<div class="ag-grid">${ds}</div>`:'<p style="opacity:.7">No designs yet.</p>'}
+  ${os?`<h4 style="margin:16px 0 0">Orders</h4><table class="ag-tbl"><tr><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr>${os}</table>`:''}</div>`;}
+function agView(){
+  const head=`${hubSeg()}<section class="mhero"><span class="eyebrow rv"><b>●</b> Your agents</span><h1 class="rv d1">Your agents, <em>at work.</em></h1>
+    <p class="lead rv d2">Two agents work as a team for you. One creates, the other one checks. Nothing goes out before you say so. Everything they did and everything they cost is right here.</p></section>`;
+  if(!connected())return head+`<div class="ag-card"><p>Connect your wallet to see your agents.</p></div>`;
+  if(AG.busy&&!AG.d)return head+`<div class="vd-wait"><i class="vd-spin"></i>Loading</div>`;
+  if(AG.err)return head+`<div class="ag-card"><p>Could not load: ${E(AG.err)}</p></div>`;
+  const d=AG.d||{};const ser=d.series||[];
+  const k=`<div class="ag-k"><div><b>${usd(d.spent_today)}</b><span>spent today</span></div><div><b>${usd(d.spent_total)}</b><span>spent in total</span></div><div><b>${d.instagram?'@'+E(d.instagram.username):'none'}</b><span>Instagram</span></div></div>`;
+  const empty=!ser.length&&!d.shop?`<div class="ag-card"><h3 style="margin-top:0">Start in one message</h3><p>Tell Your Engine what your channel or your shop should be about. Your agents take it from there.</p><div class="ag-row"><a class="btn" href="${agBot()}" target="_blank" rel="noopener">Open Your Engine in Telegram</a></div></div>`:'';
+  const add=`<div class="ag-row">${!ser.length&&d.series_on?`<a class="btn btn-sm ghost" href="${agBot()}" target="_blank" rel="noopener">Start an agent channel</a>`:''}${!d.shop&&d.merch_on?`<a class="btn btn-sm ghost" href="${agBot()}" target="_blank" rel="noopener">Build a shirt shop</a>`:''}</div>`;
+  return head+k+empty+ser.map(agSeries).join('')+(d.shop?agShop(d.shop):'')+add;}
+async function agDo(tool,action,nr,confirm){
+  const b={tool,action};if(nr){if(tool==='series')b.clip=+nr;else b.design=+nr;}if(action==='designs')b.count=4;if(confirm)b.confirm=true;
+  try{const r=await api('/v1/engine/agents',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(b)});
+    if(r&&r.error){toast(r.error);return;}
+    if(r&&r.link){window.open(r.link,'_blank','noopener');return;}
+    if(r&&r.how_to_answer&&!confirm){const price=r.price_usd!=null?usd(r.price_usd):(r.max_week_usd!=null?'max '+usd(r.max_week_usd)+' a week':'');if(confirm!==false&&window.confirm((action==='start'?'Start daily clips':'Start now')+(price?' ('+price+')':'')+'?'))return agDo(tool,action,nr,true);return;}
+    toast('Done');}catch(e){toast(e.message);}
+  AG.d=null;await agLoad();if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}}
+function agBind(){const want=connected()?ME.address:null;if(want&&(!AG.d||AG.who!==want)&&!AG.busy){agLoad().then(()=>{if(TAB==='agents'){$('#view').innerHTML=agView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));agBind();bind();}});return;}
+  document.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{const [t,a,n]=b.dataset.ag.split(':');b.disabled=true;agDo(t,a,n).finally(()=>{b.disabled=false;});});}
 /* ---------- 2.82.178: Torch codes, only for big $ODDS holders ---------- */
 let CK={on:false,d:null,who:null,busy:false};
 async function ckLoad(){CK.busy=true;try{CK.d=await api('/v1/torch-codes');CK.who=connected()?ME.address:null;}catch(e){}CK.busy=false;}
@@ -4940,7 +5008,7 @@ function adminBar(){if($('.admin-bar'))return;const b=document.createElement('di
 async function loadModels(){try{const d=await api('/v1/ai/models');MODELS=d.models||[];if(d.markup!=null)MARKUP=d.markup;}catch(e){MODELS=[];}}
 async function load(){
   const pm=MODELS.length?null:loadModels();
-  try{const d=await api('/v1/features');if(d.bot)YE_BOT=d.bot;FEAT.engine=!!(d.features&&d.features.engine);FEAT.ai=!!(d.features&&d.features.ai);FEAT.deals=!!(d.features&&d.features.deals);FEAT.locker=!!(d.features&&d.features.locker);FEAT.options=!!(d.features&&d.features.options);FEAT.autotrade=!!(d.features&&d.features.options_autotrade);CK.on=!!(d.features&&d.features.torchcodes);CL.on=!!(d.features&&d.features.clips);CP.on=!!(d.features&&d.features.campaigns)&&CL.on;if(FEAT.options)axLoad();if(d.admin)PREVIEW=true;try{const lt=document.getElementById('lockTab');if(lt&&(FEAT.locker||(PREVIEW&&ADMIN)))lt.style.display='';}catch(e){}try{const gon=!!(d.features&&d.features.radar)||(PREVIEW&&ADMIN);const gt=document.getElementById('gtaTab');if(gt)gt.style.display=gon?'':'none';const gp=document.getElementById('gtaPill');if(gp)gp.hidden=!gon;}catch(e){}try{const wt=document.getElementById('worldTab');if(wt&&((d.features&&d.features.world)||(PREVIEW&&ADMIN)))wt.style.display='';}catch(e){}}catch(e){}
+  try{const d=await api('/v1/features');if(d.bot)YE_BOT=d.bot;FEAT.engine=!!(d.features&&d.features.engine);FEAT.ai=!!(d.features&&d.features.ai);FEAT.deals=!!(d.features&&d.features.deals);FEAT.locker=!!(d.features&&d.features.locker);FEAT.options=!!(d.features&&d.features.options);FEAT.autotrade=!!(d.features&&d.features.options_autotrade);CK.on=!!(d.features&&d.features.torchcodes);AG.on=!!(d.features&&(d.features.series||d.features.merch));agLoad(true);CL.on=!!(d.features&&d.features.clips);CP.on=!!(d.features&&d.features.campaigns)&&CL.on;if(FEAT.options)axLoad();if(d.admin)PREVIEW=true;try{const lt=document.getElementById('lockTab');if(lt&&(FEAT.locker||(PREVIEW&&ADMIN)))lt.style.display='';}catch(e){}try{const gon=!!(d.features&&d.features.radar)||(PREVIEW&&ADMIN);const gt=document.getElementById('gtaTab');if(gt)gt.style.display=gon?'':'none';const gp=document.getElementById('gtaPill');if(gp)gp.hidden=!gon;}catch(e){}try{const wt=document.getElementById('worldTab');if(wt&&((d.features&&d.features.world)||(PREVIEW&&ADMIN)))wt.style.display='';}catch(e){}}catch(e){}
   ME=null;
   if(!TOKEN&&TG_INIT){try{const r=await api('/v1/engine/tglogin',{method:'POST',body:JSON.stringify({init_data:TG_INIT})});if(r.token){TOKEN=r.token;try{localStorage.setItem('oe_engine',TOKEN);}catch(e){}}else TG_HINT=r.hint||'';}catch(e){}}
   if(TOKEN){try{ME=await api('/v1/engine/me');}catch(e){if(e.status===401){TOKEN='';try{localStorage.removeItem('oe_engine');}catch(_){}}ME=null;}}
