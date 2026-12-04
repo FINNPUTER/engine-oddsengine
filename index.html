@@ -3059,7 +3059,7 @@ let AN_RS=null;addEventListener('resize',()=>{clearTimeout(AN_RS);AN_RS=setTimeo
 async function anBind(){if(!AN.ok){await anLoad();if(TAB==='analytics'){$('#view').innerHTML=anView();document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in'));}}anChartBind();setTimeout(engCount,80);}
 
 /* ---------- 2.82.172: GPU (RunPod) ---------- */
-const GP={ok:false,gpus:[],setups:[],hours:[1,2,4,8],rentals:[],bal:null,setup:'comfyui',gpu:'rtx4090',h:1,q:null,busy:false,t:null,terms:false};
+const GP={ok:false,gpus:[],setups:[],hours:[1,2,4,8],rentals:[],bal:null,setup:'comfyui',gpu:'rtx4090',h:1,q:null,busy:false,t:null,terms:false,m:'zimage'};
 const GP_USES=[
  ['IMAGES','Make as many images as you want, no limits','comfyui','rtx4090'],
  ['YOUR OWN AI','Run your own private AI chat, no filters','chat','a100'],
@@ -3405,6 +3405,7 @@ function gpView(){const g=gpG();const est=g?g.price_hour_usd*GP.h:null;
     <span class="eyebrow">2 · GPU</span>
     <div class="vd-row" style="margin-top:10px;flex-wrap:wrap">${GP.gpus.map(x=>`<button class="vd-chip ${x.id===GP.gpu?'on':''}" data-gg="${x.id}">${E(x.name)} · ${x.memory_gb} GB · ${usd(x.price_hour_usd)}/h</button>`).join('')}</div>
     <div class="vd-row"><label class="k">Setup</label>${GP.setups.map(x=>`<button class="vd-chip ${x.id===GP.setup?'on':''}" data-gs="${x.id}">${E(x.name)}</button>`).join('')}</div>
+    ${(()=>{const su=GP.setups.find(x=>x.id===GP.setup);const ms=(su&&su.image_models)||[];return ms.length?`<div class="vd-row" style="flex-wrap:wrap"><label class="k">Model</label>${ms.map(m=>`<button class="vd-chip ${m.id===GP.m?'on':''}" data-gm="${m.id}" title="${E(m.about)}">${E(m.name)}</button>`).join('')}</div><p class="note" style="margin:4px 0 0">${E((ms.find(m=>m.id===GP.m)||ms[0]).about)}. Same price for every model, it is loaded before your link opens.</p>`:'';})()}
     <div class="vd-row"><label class="k">Time</label>${GP.hours.map(h=>`<button class="vd-chip ${h===GP.h?'on':''}" data-gh="${h}">${h} h</button>`).join('')}</div>
     ${est?`<p class="note" style="margin-top:12px">${E(g.name)} for ${GP.h} h: about ${usd(est)}. Stop early and the unused minutes come back.</p>`:''}
     <div class="vd-row" style="margin-top:16px">${connected()?`<button class="btn btn-g" data-gact="quote" ${GP.busy?'disabled':''}>${GP.busy?'Getting the price…':'Get price'}</button>${GP.bal!=null?`<span class="note">Balance ${usd(GP.bal)}</span>`:''}`:`<button class="btn btn-g" data-gact="connect">Connect wallet</button><span class="note">GPUs are paid from your Your Engine balance.</span>`}</div>
@@ -3444,7 +3445,7 @@ function gpHelp(){const tg=GPH.tab==='tg';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gh]');if(!b)return;GPH.tab=b.dataset.gh;const el=document.querySelector('.card.gh');if(el){const w=document.createElement('div');w.innerHTML=gpHelp();el.parentNode.replaceWith(w.firstElementChild);}});
 function gpQuoteHtml(){const q=GP.q;if(q.error)return `<div class="vd-q" style="border-color:var(--amber)"><p class="s" style="margin:0;color:var(--tx)">${E(q.error)}</p></div>`;
   const low=GP.bal!=null&&GP.bal<q.price_usd;
-  return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div><div class="s">${E(q.setup)} on ${E(q.gpu)} · ${q.hours} h · ${usd(q.price_hour_usd)}/h. Paid up front, unused time comes back.</div>
+  return `<div class="vd-q"><div class="p">${usd(q.price_usd)}</div><div class="s">${E(q.setup)}${q.image_model?` with ${E(q.image_model)}`:''} on ${E(q.gpu)} · ${q.hours} h · ${usd(q.price_hour_usd)}/h. Paid up front, unused time comes back.</div>
     ${q.terms?`<label class="gp-terms"><input type="checkbox" id="gpTerms" ${GP.terms?'checked':''}> <span>${E(q.terms)} <a href="/terms/" target="_blank" rel="noopener">Full rules</a></span></label>`:''}
     <div class="a">${low?`<button class="btn btn-g" data-go="ai">Top up first</button>`:`<button class="btn btn-g" data-gact="start" ${q.terms&&!GP.terms?'disabled':''}>Start GPU</button>`}<button class="btn" data-gact="change">Change</button></div></div>`;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='gpTerms'){GP.terms=e.target.checked;const b=document.querySelector('[data-gact="start"]');if(b)b.disabled=!GP.terms;}});
@@ -3457,12 +3458,13 @@ function gpBind(){
   document.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>{const [s_,g_]=b.dataset.gu.split('|');GP.setup=s_;GP.gpu=g_;GP.q=null;gpDraw();});
   document.querySelectorAll('[data-gg]').forEach(b=>b.onclick=()=>{GP.gpu=b.dataset.gg;GP.q=null;gpDraw();});
   document.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{GP.setup=b.dataset.gs;GP.q=null;gpDraw();});
+  document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GP.m=b.dataset.gm;GP.q=null;gpDraw();});
   document.querySelectorAll('[data-gh]').forEach(b=>b.onclick=()=>{GP.h=+b.dataset.gh;GP.q=null;gpDraw();});
   document.querySelectorAll('[data-gact]').forEach(b=>{const a=b.dataset.gact;if(a==='stop')return;b.onclick=async()=>{
     if(a==='connect'){connect();return;}
     if(a==='change'){GP.q=null;$('#gpQ').innerHTML='';return;}
     if(a==='quote'){GP.busy=true;GP.q=null;gpDraw();
-      try{GP.q=await api('/v1/ai/gpu/quote',{method:'POST',body:JSON.stringify({setup:GP.setup,gpu:GP.gpu,hours:GP.h})});}
+      try{GP.q=await api('/v1/ai/gpu/quote',{method:'POST',body:JSON.stringify({setup:GP.setup,gpu:GP.gpu,hours:GP.h,model:GP.m})});}
       catch(e){GP.q={error:e.status===401?'Connect your wallet again, the session ran out.':(e.message||'Could not get a price')};}
       GP.busy=false;gpDraw();return;}
     if(a==='start'){b.disabled=true;b.textContent='Starting…';
