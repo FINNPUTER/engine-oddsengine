@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify · OddsEngine</title>
+<meta name="description" content="Check that an OddsEngine result is real and unchanged. Post-quantum signature (ML-DSA-65, NIST FIPS 204), checked in your browser.">
+<style>
+:root{--bg:#05080a;--fg:#e8f0ec;--mut:#8aa398;--g:#2ee68c;--r:#ff5a6e;--line:#16241d;--card:#0a1110}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+.brand{display:flex;align-items:center;gap:9px;font-family:Unbounded,system-ui,sans-serif;font-weight:700;letter-spacing:.05em;font-size:13px;color:#eef2f7;text-decoration:none;white-space:nowrap;margin-bottom:26px;width:max-content}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 6px;line-height:1.15}.sub{color:var(--mut);margin:0 0 24px}
+form{display:flex;gap:10px;margin-bottom:26px}input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px 14px;font:15px ui-monospace,Menlo,monospace}
+button{background:var(--g);color:#03130b;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.res{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);margin-bottom:22px}
+.big{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;line-height:1.25}
+.big i{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
+.ok .big{color:var(--g)}.ok .big i{border:2px solid var(--g);background:#2ee68c1a}
+.bad .big{color:var(--r)}.bad .big i{border:2px solid var(--r);background:#ff5a6e14}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}
+.row span:first-child{color:var(--mut);flex:none}.row span:last-child{text-align:right;overflow-wrap:anywhere}
+.checks{margin:14px 0 4px;padding:0;list-style:none}.checks li{padding:3px 0;font-size:15px}.checks .y{color:var(--g)}.checks .n{color:var(--r)}
+h2{font-size:18px;margin:30px 0 8px}p{color:#cfe0d7}
+textarea{width:100%;min-height:260px;background:#070c0b;border:1px solid var(--line);color:#cfe0d7;border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace}
+pre{background:#070c0b;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#cfe0d7}
+.btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.tag{font-weight:700}
+.note{color:var(--mut);font-size:14px}footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:20px;margin-top:30px}
+a{color:var(--g)}[hidden]{display:none!important}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap" rel="stylesheet"></head><body><div class="wrap">
+<a class="brand" href="https://engine.oddsengine.live/"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M44.5 15.2A20 20 0 1 0 49 19.6" fill="none" stroke="#22f08a" stroke-width="9"/></svg>ODDSENGINE</a>
+<h1>Verify a result</h1>
+<p class="sub">Every OddsEngine scan and signing check carries a post-quantum signature. Paste the proof ID from the card and your browser checks it. Nothing is sent anywhere.</p>
+<form id="f"><input id="pid" placeholder="oe-..." autocomplete="off" spellcheck="false"><button>Verify</button></form>
+<div id="out" hidden></div>
+<section id="forge" hidden>
+<h2>Try to fake it</h2>
+<p>Change anything below, a number, a word, one letter, then verify again. The signature only fits the exact original.</p>
+<textarea id="doc" spellcheck="false"></textarea>
+<div class="btns"><button id="again" type="button">Verify edited version</button><button id="reset" class="ghost" type="button">Reset</button><span id="forgeres" class="tag"></span></div>
+<h2>Check it without our page</h2>
+<p class="note">With OpenSSL 3.5 or newer and jq, nothing from OddsEngine involved:</p>
+<pre id="cli"></pre>
+</section>
+<footer>Signature ML-DSA-65 (NIST FIPS 204), checked in your browser. A signature shows a result is real and unchanged. It is not a verdict on any token and not advice. <a href="https://engine.oddsengine.live/">Your Engine</a> · $ODDS on Robinhood Chain</footer>
+</div>
+<script src="noble-mldsa65.js"></script>
+<script>
+(function(){
+var Q=new URLSearchParams(location.search),API=(Q.get("api")||"https://api.oddsengine.live").replace(/\/$/,"");
+var $=function(i){return document.getElementById(i)},P=null,TE=new TextEncoder();
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function canon(v){if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";if(v&&typeof v==="object")return"{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+canon(v[k])}).join(",")+"}";return JSON.stringify(v)}
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function sha(u){var h=new Uint8Array(await crypto.subtle.digest("SHA-256",u));return Array.from(h).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function sigOk(doc){try{return window.mlDsa65.verify(b64(P.publicKey),TE.encode(canon(doc)),b64(P.signature),TE.encode(P.context))}catch(e){return false}}
+function row(k,v){return v==null||v===""?"":'<div class="row"><span>'+esc(k)+'</span><span>'+esc(v)+'</span></div>'}
+async function check(){
+  var pk=b64(P.publicKey),h=await sha(pk),d=P.document||{},s=d.subject||{};
+  var official=(P.officialKeys||[]).indexOf(h)>=0,named=((d.signer||{}).pqKey||{}).publicKeySha256===h,sig=sigOk(d);
+  var good=official&&named&&sig,kind=(d.type||"").indexOf("pq-check")>=0?"Signing check":"Token scan";
+  var what=kind+(s.symbol?" $"+s.symbol:"")+(s.chain?" on "+s.chain:"");
+  var html='<div class="res '+(good?"ok":"bad")+'"><div class="big"><i>'+(good?"✓":"✕")+'</i>'+(good?"Real. Signed by OddsEngine.":"Not from OddsEngine, or changed.")+'</div>'+
+   '<ul class="checks"><li class="'+(sig?"y":"n")+'">'+(sig?"✓":"✕")+' signature fits this exact document</li><li class="'+(official?"y":"n")+'">'+(official?"✓":"✕")+' key is an official OddsEngine key</li><li class="'+(named?"y":"n")+'">'+(named?"✓":"✕")+' document names that key</li></ul>'+
+   row("Proof",P.id)+row("What",what)+row("Address",s.address)+row("Signed",(d.signedAt||"").replace("T"," ").replace("Z"," UTC"))+row("Signature",(P.alg||"ML-DSA-65")+" · post-quantum")+row("Key",h.slice(0,16)+"…")+'</div>';
+  $("out").innerHTML=html;$("out").hidden=false;
+}
+async function load(id){
+  id=String(id||"").trim();if(!id)return;$("pid").value=id;$("out").hidden=false;$("out").innerHTML='<div class="res"><p class="note">Loading proof…</p></div>';$("forge").hidden=true;
+  try{var r=await fetch(API+"/v1/pq/proof/"+encodeURIComponent(id));if(!r.ok)throw new Error(r.status===404?"No proof with this ID.":"Could not load the proof.");P=await r.json()}
+  catch(e){$("out").innerHTML='<div class="res bad"><div class="big"><i>✕</i>'+esc(e.message||"Could not load the proof.")+'</div></div>';return}
+  await check();$("doc").value=JSON.stringify(P.document,null,2);$("forgeres").textContent="";$("forge").hidden=false;
+  $("cli").textContent='curl -s '+API+'/v1/pq/proof/'+P.id+' -o p.json\njq -r .spkiPem p.json > pub.pem\njq -cjS .document p.json > msg\njq -r .signature p.json | base64 -d > sig\nopenssl pkeyutl -verify -rawin -pubin -inkey pub.pem -in msg -sigfile sig \\\n  -pkeyopt context-string:'+P.context+'\n# Signature Verified Successfully\n# then compare sha256 of the key with /v1/pq/key';
+  try{history.replaceState(null,"","?id="+encodeURIComponent(P.id)+(Q.get("api")?"&api="+encodeURIComponent(Q.get("api")):""))}catch(e){}
+}
+$("f").addEventListener("submit",function(e){e.preventDefault();load($("pid").value)});
+$("again").addEventListener("click",function(){var d;try{d=JSON.parse($("doc").value)}catch(e){$("forgeres").textContent="That is not valid JSON.";$("forgeres").style.color="var(--r)";return}
+  var ok=sigOk(d);$("forgeres").textContent=ok?"✓ still the original":"✕ signature fails, not from OddsEngine";$("forgeres").style.color=ok?"var(--g)":"var(--r)"});
+$("reset").addEventListener("click",function(){if(P){$("doc").value=JSON.stringify(P.document,null,2);$("forgeres").textContent=""}});
+if(Q.get("id"))load(Q.get("id"));
+})();
+</script></body></html>
