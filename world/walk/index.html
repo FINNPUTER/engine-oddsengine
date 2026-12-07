@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Walk your world · Your Engine</title>
+<style>
+html,body{margin:0;height:100%;background:#05080a;overflow:hidden;font:15px -apple-system,Segoe UI,Inter,sans-serif;color:#ecf4f0;touch-action:none}
+#hud{position:fixed;left:16px;top:16px;background:rgba(8,12,14,.72);border:1px solid #22313a;border-radius:14px;padding:10px 14px;max-width:320px}
+#hud b{color:#3dff8c}#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#bar{width:240px;height:6px;background:#1a2428;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#3dff8c}
+#stick{position:fixed;left:28px;bottom:28px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(61,255,140,.4);display:none}
+#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(61,255,140,.6)}
+#foot{position:fixed;right:16px;bottom:14px;font-size:12px;color:#8a9a96}#foot a{color:#3dff8c;text-decoration:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="load"><div>Loading your world…</div><div id="bar"><i></i></div></div>
+<div id="hud"><b>Walk your world</b><br><span id="help">Click, then WASD to walk, mouse to look, Shift to run, Space to fly up, C down.</span></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="foot">Built by <a href="https://t.me/OddsEnginePublicBot">Your Engine</a> · $ODDS</div>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {DRACOLoader} from "three/addons/loaders/DRACOLoader.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+const U0=new URLSearchParams(location.search).get("u")||"/world/assets/chogun/skywalks.glb";
+const U=/^(\/world\/assets\/|https:\/\/(engine|api)\.oddsengine\.live\/)/.test(U0)&&/\.glb/.test(U0)?U0:"/world/assets/chogun/skywalks.glb";
+const mobil=matchMedia("(pointer:coarse)").matches;
+if(mobil){document.getElementById("help").textContent="Left thumb: walk. Right thumb: look around.";document.getElementById("stick").style.display="block"}
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x05080a);S.fog=new THREE.FogExp2(0x070b10,0.006);
+/* night mode (seit v10): for worlds without their own facades, e.g. a city a partner modeled. Night sky, lit windows,
+   wet floors that mirror the neon, rain, glow. Same model, nothing added to it. */
+let NACHT=false,COMP=null,REGEN=null;
+const C=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,3000);
+function nachtModus(){NACHT=true;
+ S.fog=new THREE.FogExp2(0x0d0716,mobil?0.0034:0.0028);R.toneMappingExposure=1.0;
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:"varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"varying vec3 vP;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float y=vP.y;vec3 c=mix(vec3(.2,.06,.2),vec3(.05,.025,.09),smoothstep(-.05,.18,y));c=mix(c,vec3(.015,.012,.04),smoothstep(.18,.7,y));vec2 q=floor(vec2(atan(vP.z,vP.x)*300.,y*300.));c+=step(.998,h(q))*smoothstep(.25,.6,y)*.8;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}"}));
+ sky.renderOrder=-1;S.add(sky);C.userData.sky=sky;
+ new THREE.TextureLoader().load("/world/assets/view_tokyo.jpg",t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose()});
+ S.children.forEach(o=>{if(o.isHemisphereLight){o.color.set(0x7a6cff);o.groundColor.set(0x1a0a20);o.intensity=.35}if(o.isDirectionalLight)o.intensity=.15});
+ try{COMP=new EffectComposer(R);COMP.addPass(new RenderPass(S,C));COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/(mobil?2:1),innerHeight/(mobil?2:1)),.75,.55,.8));COMP.addPass(new OutputPass())}catch(e){COMP=null}
+ // rain: thin streaks that fall around you
+ const n=mobil?700:1800,g=new THREE.BufferGeometry(),p=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*60,y=Math.random()*40,z=(Math.random()-.5)*60;p.set([x,y,z,x+.05,y-.9,z],i*6)}
+ g.setAttribute("position",new THREE.BufferAttribute(p,3));REGEN=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9fb6ff,transparent:true,opacity:.28,fog:false}));REGEN.frustumCulled=false;S.add(REGEN)}
+// a facade without a texture gets windows: dark glass in a grid, some lit warm, some cool. Floors get wet and mirror the light.
+function nachtMaterial(alt,fe){if(alt.userData.nacht)return alt;const m=alt.clone();m.userData.nacht=1;m.defines=Object.assign({},m.defines,fe?{OE_FENSTER:1}:{});
+ const c=m.color?m.color.clone():new THREE.Color(.5,.5,.5);m.color=c.multiplyScalar(.22);m.roughness=.5;m.metalness=.35;m.envMapIntensity=.3;
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;varying vec3 vWN;").replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);");
+  s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;varying vec3 vWN;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}")
+  .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nfloat oben=step(.7,vWN.y);roughnessFactor=mix(roughnessFactor,.2,oben);")
+  .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.5,step(.7,vWN.y));")
+  .replace("#include <lights_fragment_maps>","#include <lights_fragment_maps>\nradiance*=mix(1.,.18,oben);").replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+   float wand=1.0-step(.5,abs(vWN.y));vec2 g=vec2((vWP.x+vWP.z)/1.4,vWP.y/3.0);vec2 f=fract(g);
+   float fen=step(.14,f.x)*step(f.x,.86)*step(.22,f.y)*step(f.y,.82)*wand;float r=hs(floor(g)+floor(vWP.xz/40.));
+   #ifndef OE_FENSTER
+   fen=0.;
+   #endif
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.01,.012,.02),fen*.8);
+   vec3 lc=r<.13?vec3(1.,.78,.5):r<.2?vec3(.55,.8,1.):r<.215?vec3(1.,.35,.75):vec3(0.);
+   totalEmissiveRadiance+=lc*fen*1.2;`)};
+ return m}
+S.add(new THREE.HemisphereLight(0x8fb4ff,0x101418,0.9));const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(80,200,60);S.add(sun);
+const dl=new DRACOLoader();dl.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+const L=new GLTFLoader();L.setDRACOLoader(dl);
+// Fassaden aus Blender: das Fensterraster ist dort ein Material-Effekt, den GLB nicht speichert. Hier wird es im
+// Browser nachgerechnet (1,6 m breit, 3,2 m Stockwerk, ein Teil der Fenster leuchtet), Daecher bleiben dunkel.
+function fenster(alt){const W=[0x15181d,0x1f1f22,0x0e1114,0x24201c],n=parseInt((alt.name.match(/\d+/)||["0"])[0])%4;const m=new THREE.MeshStandardMaterial({color:new THREE.Color(/HQ/i.test(alt.name)?0x080b0c:W[n]),roughness:.6,metalness:.2});
+ const warm=/HQ/i.test(alt.name)?"vec3(0.3,1.0,0.6)":"vec3(1.0,0.8,0.55)";
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;varying vec3 vWN;").replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);");
+  s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;varying vec3 vWN;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}")
+  .replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+   float dach=step(0.5,abs(vWN.y));vec2 g=vec2((vWP.x-vWP.z)/1.6,vWP.y/3.2);vec2 f=fract(g);
+   float fen=step(0.12,f.x)*step(f.x,0.88)*step(0.2,f.y)*step(f.y,0.85)*(1.0-dach);
+   float an=step(hs(floor(g)),0.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.012,0.014,0.018),fen);
+   totalEmissiveRadiance+=${warm}*fen*an*1.6;`)};
+ return m}
+let welt=null,yaw=0,pitch=0;const pos=new THREE.Vector3(0,1.7,30);
+L.load(U,g=>{welt=g.scene;S.add(welt);
+ welt.traverse(o=>{if(o.isMesh){o.frustumCulled=true;const m=o.material;if(m&&m.emissive&&m.emissiveIntensity>1)m.emissiveIntensity=Math.min(m.emissiveIntensity,6);if(m&&/Facade/i.test(m.name||""))o.material=fenster(m)}});
+ let hatFassaden=false;welt.traverse(o=>{if(o.isMesh&&/Facade/i.test((o.material&&o.material.name)||""))hatFassaden=true});
+ if(!hatFassaden&&!/[?&]plain=1/.test(location.search)){nachtModus();const neu=new Map();
+  welt.updateMatrixWorld(true);const bx=new THREE.Box3();welt.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];bx.setFromObject(o);const fe=(bx.max.y-bx.min.y)>14?1:0;
+   const out=ms.map(m=>{if(!m||m.transparent||m.map||(m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0))return m;const k=m.uuid+fe;if(!neu.has(k))neu.set(k,nachtMaterial(m,fe));return neu.get(k)});
+   o.material=Array.isArray(o.material)?out:out[0]})}
+ const e=welt.getObjectByName("TheEngine");
+ if(e){const p=new THREE.Vector3();e.getWorldPosition(p);pos.set(p.x,1.7,p.z+9)}
+ else{let dm=null;welt.traverse(o=>{if(/^DISTRICT/i.test(o.name||"")&&(!dm||/SKYWALKS/i.test(o.name)))dm=o});
+  if(dm){welt.updateMatrixWorld(true);const p=new THREE.Vector3();dm.getWorldPosition(p);const r0=new THREE.Raycaster(new THREE.Vector3(p.x,p.y,p.z+25),new THREE.Vector3(0,-1,0));r0.far=400;const h=r0.intersectObject(welt,true);
+   pos.set(p.x,(h.length?h[0].point.y:0)+1.7,p.z+25);flug=0}}
+ document.getElementById("load").style.display="none";
+},x=>{if(x.total)document.querySelector("#bar i").style.width=(100*x.loaded/x.total)+"%"},
+()=>{document.querySelector("#load div").textContent="Could not load this world. Ask Your Engine for the link again."});
+const K={};addEventListener("keydown",e=>K[e.code]=true);addEventListener("keyup",e=>K[e.code]=false);
+R.domElement.addEventListener("click",()=>{if(!mobil)R.domElement.requestPointerLock()});
+addEventListener("mousemove",e=>{if(document.pointerLockElement){yaw-=e.movementX*0.0022;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*0.0022))}});
+// Touch: links laufen, rechts schauen
+let mv={x:0,y:0},sId=null,lId=null,s0=null,l0=null;const knob=document.getElementById("knob");
+addEventListener("touchstart",e=>{for(const t of e.changedTouches){if(t.clientX<innerWidth/2&&sId===null){sId=t.identifier;s0={x:t.clientX,y:t.clientY}}else if(lId===null){lId=t.identifier;l0={x:t.clientX,y:t.clientY}}}},{passive:false});
+addEventListener("touchmove",e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===sId){let dx=t.clientX-s0.x,dy=t.clientY-s0.y;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}mv={x:dx/m,y:dy/m};knob.style.left=(40+dx)+"px";knob.style.top=(40+dy)+"px"}
+ if(t.identifier===lId){yaw-=(t.clientX-l0.x)*0.005;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-l0.y)*0.005));l0={x:t.clientX,y:t.clientY}}}},{passive:false});
+addEventListener("touchend",e=>{for(const t of e.changedTouches){if(t.identifier===sId){sId=null;mv={x:0,y:0};knob.style.left="40px";knob.style.top="40px"}if(t.identifier===lId)lId=null}});
+const rc=new THREE.Raycaster(),unten=new THREE.Vector3(0,-1,0);let flug=0,last=performance.now();
+function schritt(dt){
+ if(window.__pose){const q=window.__pose;pos.set(q[0],q[1],q[2]);yaw=q[3];pitch=q[4];C.position.copy(pos);C.rotation.set(pitch,yaw,0,"YXZ");return}
+ let f=0,s=0;if(K.KeyW||K.ArrowUp)f+=1;if(K.KeyS||K.ArrowDown)f-=1;if(K.KeyA||K.ArrowLeft)s-=1;if(K.KeyD||K.ArrowRight)s+=1;
+ f+=-mv.y;s+=mv.x;const tempo=(K.ShiftLeft||K.ShiftRight?14:6)*dt;
+ const vor=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rechts=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const d=vor.multiplyScalar(f).add(rechts.multiplyScalar(s));if(d.lengthSq()>0){d.normalize().multiplyScalar(tempo);
+  if(welt){rc.set(new THREE.Vector3(pos.x,pos.y-0.8,pos.z),d.clone().normalize());rc.far=0.6+d.length();const h=rc.intersectObject(welt,true);if(h.length)d.set(0,0,0)}
+  pos.add(d)}
+ if(K.Space)flug+=10*dt;if(K.KeyC)flug=Math.max(0,flug-10*dt);
+ let boden=0;if(welt){rc.set(new THREE.Vector3(pos.x,pos.y+50,pos.z),unten);rc.far=200;const h=rc.intersectObject(welt,true);if(h.length)boden=h[0].point.y}
+ pos.y+=(boden+1.7+flug-pos.y)*Math.min(1,dt*10);
+ C.position.copy(pos);C.rotation.set(pitch,yaw,0,"YXZ")}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;schritt(dt);if(NACHT){if(C.userData.sky)C.userData.sky.position.copy(C.position);if(REGEN){REGEN.position.set(C.position.x,C.position.y-15,C.position.z);const a=REGEN.geometry.attributes.position.array;for(let i=1;i<a.length;i+=6){a[i]-=dt*28;a[i+3]-=dt*28;if(a[i+3]<-2){a[i]+=40;a[i+3]+=40}}REGEN.geometry.attributes.position.needsUpdate=true}}
+ if(COMP)COMP.render(dt);else R.render(S,C);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener("resize",()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);if(COMP)COMP.setSize(innerWidth,innerHeight)});
+</script></body></html>

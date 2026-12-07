@@ -285,6 +285,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 /* ================= basics, same session as the app ================= */
 const API = window.ODDSENGINE_API || '';
@@ -694,8 +695,22 @@ async function world() {
   const S = new THREE.Scene(); S.background = new THREE.Color(0x07040c); S.fog = new THREE.Fog(0x120818, 30, 80);
   const cam = new THREE.PerspectiveCamera(58, 1, .1, 300); S.add(cam);
   // glow on neon and on the ring, like a real camera sees bright light
-  let COMP = null, BLOOM = null;
-  try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType, samples: TOUCH || window.__rec ? 0 : 4})); COMP.addPass(new RenderPass(S, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .35, .95); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); } catch (e) { COMP = null; }
+  let COMP = null, BLOOM = null, FILM = null;
+  try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType, samples: TOUCH || window.__rec ? 0 : 4})); COMP.addPass(new RenderPass(S, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .35, .95); COMP.addPass(BLOOM);
+    FILM = new ShaderPass({uniforms: {tDiffuse: {value: null}, uT: {value: 0}, uCA: {value: TOUCH ? 0 : 1}},
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; uniform float uCA; varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uT) * 43758.5453); }
+void main(){
+  vec2 d = vUv - .5; float r2 = dot(d, d);
+  vec2 o = d * r2 * .012 * uCA;
+  vec4 c = texture2D(tDiffuse, vUv);
+  c.r = texture2D(tDiffuse, vUv + o).r; c.b = texture2D(tDiffuse, vUv - o).b;
+  c.rgb *= mix(1., .58, smoothstep(.08, .55, r2));
+  c.rgb += (h(vUv * 913.) - .5) * .035 * (.3 + c.rgb);
+  gl_FragColor = c;
+}`});
+    COMP.addPass(FILM); COMP.addPass(new OutputPass()); } catch (e) { COMP = null; }
   await Promise.all([document.fonts.load('900 italic 80px Unbounded'), document.fonts.load('800 60px Unbounded'), document.fonts.load('700 30px "JetBrains Mono"'), document.fonts.load('600 30px "Instrument Sans"')]).catch(() => {});
   const T = {v: 0};
   const add = THREE.AdditiveBlending;
@@ -725,7 +740,7 @@ async function world() {
   let [c1, x1] = cnv(512, 512); noise(x1, 512, 512, '#1d1a22', .06, 9000); x1.strokeStyle = 'rgba(0,0,0,.45)'; x1.lineWidth = 3; for (let i = 0; i <= 512; i += 128) { x1.beginPath(); x1.moveTo(i, 0); x1.lineTo(i, 512); x1.moveTo(0, i); x1.lineTo(512, i); x1.stroke(); }
   let [cf, xf] = cnv(1024, 1024); noise(xf, 1024, 1024, '#16191b', .05, 60000); for (let i = 0; i < 40; i++) { const gr = xf.createRadialGradient(Math.random() * 1024, Math.random() * 1024, 0, Math.random() * 1024, Math.random() * 1024, 300); gr.addColorStop(0, 'rgba(255,255,255,.035)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); xf.fillStyle = gr; xf.fillRect(0, 0, 1024, 1024); }
   xf.fillStyle = 'rgba(0,0,0,.6)'; xf.fillRect(0, 0, 1024, 3); xf.fillRect(0, 0, 3, 1024);
-  const floorMat = new THREE.MeshStandardMaterial({map: tex(cf, [W / 6, D / 6]), roughness: .72, metalness: .1, color: 0xffffff}); floorMat.userData.ei = 1; floorMat.envMapIntensity = .45;
+  const floorMat = new THREE.MeshStandardMaterial({map: tex(cf, [W / 6, D / 6]), roughness: .6, metalness: .14, color: 0xffffff}); floorMat.userData.ei = 1; floorMat.envMapIntensity = .45;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); floor.rotation.x = -H; floor.receiveShadow = true; S.add(floor);
   // green light lines set into the floor
   const inl = new THREE.MeshBasicMaterial({color: 0x22f08a, toneMapped: false});
@@ -1081,6 +1096,60 @@ void main(){
     } catch (e) { console.warn('3D tiles unavailable, using the neon city', e); if (!/3D city off/.test($('.osm').textContent)) say('3D city off: ' + (e.message || e)); }
   })();
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(2 * WX, WY1 - WY0), new THREE.MeshBasicMaterial({color: 0x7ad8ff, transparent: true, opacity: .035, blending: add, depthWrite: false})); glass.position.set(0, (WY0 + WY1) / 2, Z0 + .02); S.add(glass);
+
+  /* the view out of the window: a real night photo of Tokyo after rain, hung like a sky at eye level.
+     It follows the camera, so it behaves like a far away view (no parallax). When you fly out through the window it fades and the 3D city takes over. */
+  const VIEW = {R: 500, span: 2.5, hz: .71};
+  const viewMat = new THREE.ShaderMaterial({side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, uniforms: {map: {value: null}, uOp: {value: 1}},
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform sampler2D map; uniform float uOp; varying vec2 vUv;
+void main(){
+  vec3 c = texture2D(map, vec2(1. - vUv.x, vUv.y)).rgb;
+  float a = smoothstep(0., .07, vUv.x) * smoothstep(1., .93, vUv.x) * smoothstep(1., .9, vUv.y);
+  c = mix(vec3(.018, .012, .03), c, smoothstep(0., .12, vUv.y));
+  gl_FragColor = vec4(c, a * uOp);
+  #include <colorspace_fragment>
+}`});
+  const VH = VIEW.R * VIEW.span / 1.79;
+  const viewM = new THREE.Mesh(new THREE.CylinderGeometry(VIEW.R, VIEW.R, VH, 72, 1, true, Math.PI - VIEW.span / 2, VIEW.span), viewMat);
+  viewM.renderOrder = -1; viewM.frustumCulled = false; S.add(viewM);
+  TL.load('assets/view_tokyo.jpg', tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; viewMat.uniforms.map.value = tx; viewMat.needsUpdate = true; viewM.userData.ok = 1; });
+  // rain on the glass: still drops plus drops that run down and leave a wet trail, all drawn in one shader
+  const rainMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: new THREE.Vector2(2 * WX, WY1 - WY0)}},
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float uT; uniform vec2 uS; varying vec2 vUv;
+vec3 n3(float p){ vec3 q = fract(vec3(p) * vec3(.1031, .11369, .13787)); q += dot(q, q.yzx + 19.19); return fract(vec3((q.x + q.y) * q.z, (q.x + q.z) * q.y, (q.y + q.z) * q.x)); }
+float drop(vec2 st, vec2 p, float r){ return smoothstep(r, r * .55, length((st - p) * vec2(1., 1.25))); }
+void main(){
+  vec2 m = vUv * uS;
+  float a = 0., hi = 0.;
+  // still drops
+  vec2 g = m * 9.; vec2 id = floor(g), st = fract(g) - .5; vec3 n = n3(id.x * 107.45 + id.y * 3543.65);
+  float life = fract(uT * .07 + n.z);
+  float r = .1 + .16 * n.x; vec2 p = (n.xy - .5) * .6;
+  float d = drop(st, p, r) * smoothstep(0., .05, life) * smoothstep(1., .75, life) * step(.35, n.y);
+  a += d * .5; hi += drop(st, p + vec2(-.03, .05), r * .35) * step(.35, n.y) * smoothstep(1., .75, life);
+  // running drops in columns
+  float cw = .16; float col = floor(m.x / cw); vec3 c3 = n3(col * 31.7 + 4.);
+  float x = fract(m.x / cw) - .5 - (sin(m.y * 3. + c3.x * 6.) * .18);
+  float sp = .5 + c3.y * .9; float yy = fract((m.y + uT * sp) / (uS.y + 2.) + c3.z);
+  float head = yy * (uS.y + 2.) - 1.;
+  float dy = m.y - (uS.y - head);
+  float big = drop(vec2(x, dy / cw), vec2(0.), .32) * step(.5, c3.x);
+  float trail = smoothstep(.12, .0, abs(x)) * smoothstep(0., .6, dy) * smoothstep(2.4, .3, dy) * step(.5, c3.x);
+  a += big * .65 + trail * .14; hi += big * smoothstep(.05, .2, -dy / cw + .1) * .8;
+  vec3 c = mix(vec3(.02, .015, .04), vec3(1., .8, .9), clamp(hi, 0., 1.));
+  gl_FragColor = vec4(c, clamp(a * .55 + hi * .5, 0., .8));
+  #include <colorspace_fragment>
+}`});
+  const rain = new THREE.Mesh(new THREE.PlaneGeometry(2 * WX, WY1 - WY0), rainMat); rain.position.set(0, (WY0 + WY1) / 2, Z0 + .03); S.add(rain);
+  cityAnims.push(t => {
+    rainMat.uniforms.uT.value = t;
+    // 1 inside the room, 0 once the camera is a few meters out of the window
+    const k = THREE.MathUtils.smoothstep(cam.position.z, Z0 - 7, Z0 + .5) * (viewM.userData.ok ? 1 : 0);
+    viewMat.uniforms.uOp.value = k; viewM.visible = k > .01; cityG.visible = k < .99;
+    viewM.position.set(cam.position.x, cam.position.y - (VIEW.hz - .5) * VH, cam.position.z);
+  });
 
   /* neon signs */
   function neonSign(text, w, h, col, glowCol, font) {
@@ -1573,6 +1642,7 @@ void main(){
     if (window.__cine) { const c = window.__cine(t); if (c) { cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]); lookS.set(c[3], c[4], c[5]); } }
     key.position.set(cam.position.x + 3, cam.position.y + 4, cam.position.z + 2);
     for (const a of anims) a(t);
+    if (FILM) FILM.uniforms.uT.value = t % 100;
     if (COMP) COMP.render(dt); else R.render(S, cam);
     drawMap();
     // bubble follows the head
