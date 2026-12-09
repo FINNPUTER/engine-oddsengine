@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tokyo Futuro · The Glass Dome</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+html,body{margin:0;height:100%;background:#05030f;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#e8f4ff;touch-action:none}
+#app canvas{display:block}
+#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,rgba(40,10,60,.55),rgba(3,2,10,.92));z-index:5;text-align:center;padding:16px}
+#overlay h1{margin:0;font-size:clamp(28px,6vw,64px);letter-spacing:.12em;font-weight:800;background:linear-gradient(90deg,#5ffcff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#overlay h2{margin:0;font-size:clamp(14px,2.4vw,20px);letter-spacing:.4em;color:#9fdcff;font-weight:500}
+#load{font-size:13px;letter-spacing:.25em;color:#8fa0c0}
+#go{display:none;margin-top:8px;padding:14px 38px;border:1px solid #5ffcff;border-radius:999px;background:rgba(95,252,255,.08);color:#5ffcff;font-weight:700;letter-spacing:.3em;cursor:pointer;font-size:15px}
+#overlay.ready #go{display:block}#overlay.ready #load{display:none}
+.help{font-size:12px;color:#8fa0c0;letter-spacing:.08em;line-height:1.9}
+.touch{display:none}
+@media (pointer:coarse){.desk{display:none}.touch{display:block}}
+#jump,#cam{position:fixed;bottom:28px;z-index:3;width:64px;height:64px;border-radius:50%;border:1px solid rgba(95,252,255,.6);background:rgba(10,20,30,.35);color:#5ffcff;font-weight:700;font-size:12px;display:none}
+#jump{right:24px}#cam{right:100px}
+#qual{position:fixed;left:16px;bottom:16px;z-index:3;padding:6px 12px;border-radius:999px;border:1px solid rgba(95,252,255,.5);background:rgba(10,20,30,.35);color:#5ffcff;font-size:11px;letter-spacing:.2em;cursor:pointer}
+@media (pointer:coarse){#jump,#cam{display:block}}
+#tag{position:fixed;left:16px;top:14px;z-index:2;font-size:11px;letter-spacing:.3em;color:rgba(200,230,255,.7)}
+</style></head><body>
+<div id="app"></div>
+<div id="tag">TOKYO FUTURO · THE GLASS DOME</div>
+<div id="overlay">
+  <h1>TOKYO FUTURO</h1><h2>THE GLASS DOME</h2>
+  <div id="load">LOADING</div>
+  <button id="go">ENTER</button>
+  <div class="help desk">WASD move · Mouse look · Shift run · Space jump · V camera · Q quality · Esc release mouse</div>
+  <div class="help touch">Left thumb move · Right thumb look</div>
+</div>
+<button id="cam">CAM</button><button id="qual">HIGH</button><button id="jump">JUMP</button>
+<script type="module" src="./app.js"></script>
+</body></html>
